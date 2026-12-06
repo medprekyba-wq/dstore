@@ -76,27 +76,27 @@ const Contact = () => {
           </header>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <aside className="min-w-0 space-y-4 lg:col-span-4">
-              <h2 className="text-xl font-semibold text-dark">Company Information</h2>
-              <div className="space-y-1 text-base">
-                <p className="font-medium text-dark">DiagnoStore</p>
-                <p>Operated by MB MED Prekyba</p>
+              <h2 className="text-lg font-semibold text-dark">Company Information</h2>
+              <div className="space-y-1 text-sm">
+                <p className="text-sm font-medium text-dark">DiagnoStore</p>
+                <p className="text-sm">Operated by MB MED Prekyba</p>
               </div>
               <div className="border-t border-[#e5e7eb] pt-4">
-                <h3 className="mb-1 text-base font-medium text-dark">Registered Address</h3>
-                <address className="text-base not-italic">
+                <h3 className="mb-1 text-sm font-medium text-dark">Registered Address</h3>
+                <address className="text-sm not-italic">
                   H. Manto str. 3<br />
                   LT-92128 Klaipėda<br />
                   Lithuania, European Union
                 </address>
               </div>
-              <dl className="space-y-3 border-t border-[#e5e7eb] pt-4 text-base">
+              <dl className="space-y-3 border-t border-[#e5e7eb] pt-4 text-sm">
                 <div><dt className="font-medium text-dark">Company Registration Number</dt><dd>305641447</dd></div>
                 <div><dt className="font-medium text-dark">VAT Number</dt><dd>LT100016491413</dd></div>
                 <div><dt className="font-medium text-dark">EUDAMED Importer SRN</dt><dd>LT-IM-000062061</dd></div>
               </dl>
               <div className="border-t border-[#e5e7eb] pt-4">
-                <h3 className="mb-1 text-base font-medium text-dark">Customer Support</h3>
-                <a className="break-all text-base text-blue hover:underline" href="mailto:orders@diagnostore.com">orders@diagnostore.com</a>
+                <h3 className="mb-1 text-sm font-medium text-dark">Customer Support</h3>
+                <a className="break-all text-sm text-blue hover:underline" href="mailto:orders@diagnostore.com">orders@diagnostore.com</a>
               </div>
             </aside>
             <div className="min-w-0 lg:col-span-8 lg:border-l lg:border-[#e5e7eb] lg:pl-8">
