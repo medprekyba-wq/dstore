@@ -261,12 +261,17 @@ export default async function ProductDetails({ params }: Props) {
   // GOOGLE PRODUCT STRUCTURED DATA
   // ====================================================
 
-  const currentPrice = Number(
-    product.discountedPrice ?? product.price
-  );
+  // Match the default configuration displayed by ShopDetails and the Merchant feed.
+  const defaultPriceAdjustment = variantGroups.reduce((total, group) => {
+    const option = group.options.find((item) => item.isDefault) ?? group.options[0];
+    return total + Number(option?.priceAdjustment ?? 0);
+  }, 0);
+
+  const currentPrice =
+    Number(product.discountedPrice ?? product.price) + defaultPriceAdjustment;
 
   const hasValidPrice =
-    Number.isFinite(currentPrice) && currentPrice >= 0;
+    Number.isFinite(currentPrice) && currentPrice > 0;
 
   const productJsonLd = {
     "@context": "https://schema.org",
