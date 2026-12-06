@@ -1,4 +1,4 @@
-import { SHIPPING_CONFIG as c } from "@/lib/shipping-config";
+import { SHIPPING_CONFIG as c, calculateShippingPrice } from "@/lib/shipping-config";
 const period = (min: number, max: number) => ({ "@type": "ServicePeriod", duration: { "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" }, businessDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] });
 export function shippingService(url: string) {
   return { "@type": "ShippingService", "@id": `${url}/terms-condition#shipping-delivery`, name: c.methods.regular.name, fulfillmentType: "FulfillmentTypeDelivery",
@@ -9,4 +9,36 @@ export function shippingService(url: string) {
       shippingRate: { "@type": "MonetaryAmount", currency: c.currency, value: rate.price }, transitTime: period(r.min, r.max),
     }))),
   };
+}
+
+
+// Shipping cost for a single item at the advertised offer price.
+export function offerShippingDetails(price: number) {
+  const duration = (min: number, max: number) => ({
+    "@type": "QuantitativeValue",
+    minValue: min,
+    maxValue: max,
+    unitCode: "DAY",
+  });
+  return c.regions.flatMap(region => [...region.countries].map(country => ({
+    "@type": "OfferShippingDetails",
+    shippingDestination: {
+      "@type": "DefinedRegion",
+      addressCountry: country,
+    },
+    shippingRate: {
+      "@type": "MonetaryAmount",
+      currency: c.currency,
+      value: calculateShippingPrice(price),
+    },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: duration(c.handling.min, c.handling.max),
+      transitTime: duration(region.min, region.max),
+      businessDays: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map(day => `https://schema.org/${day}`),
+      },
+    },
+  })));
 }
