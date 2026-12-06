@@ -8,39 +8,9 @@ import { RadioInput } from "../ui/input/radio";
 import { useCheckoutForm } from "./form";
 import { useCart } from "@/hooks/useCart";
 
-// SHIPPING SETTINGS
-// false = Hide FedEx and DHL
-// true  = Show FedEx and DHL
-const SHOW_EXPRESS_SHIPPING = false;
-
-// Shipping price based on order value
-function calculateShippingPrice(orderTotal: number): number {
-  if (orderTotal < 100) {
-    return 8.95;
-  }
-
-  if (orderTotal <= 150) {
-    return 14.95;
-  }
-
-  return 19.95;
-}
-
-const SHIPPING_METHODS = {
-  regular: {
-    name: "Regular Shipping (Tracked Airmail)",
-  },
-  fedex: {
-    name: "FedEx",
-    price: 65.0,
-    image: "/images/checkout/fedex.svg",
-  },
-  dhl: {
-    name: "DHL",
-    price: 90.0,
-    image: "/images/checkout/dhl.svg",
-  },
-};
+import { SHIPPING_CONFIG, calculateShippingPrice } from "@/lib/shipping-config";
+const SHOW_EXPRESS_SHIPPING = SHIPPING_CONFIG.showExpressShipping;
+const SHIPPING_METHODS = SHIPPING_CONFIG.methods;
 
 export default function ShippingMethod() {
   const { errors, control, setValue } = useCheckoutForm();

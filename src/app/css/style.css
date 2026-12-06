@@ -1288,3 +1288,83 @@ table.technical-specs tr td:last-child, table.technical-specs tr th:last-child {
   max-width: 100%;
   height: auto;
 }
+
+/* FAQ module */
+
+.faq-answer p {
+  margin-bottom: 12px;
+}
+
+.faq-answer p:last-child {
+  margin-bottom: 0;
+}
+
+.faq-answer a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.faq-answer a:hover {
+  text-decoration: none;
+}
+
+.faq-answer ul {
+  list-style-type: disc;
+  padding-left: 24px;
+  margin-bottom: 12px;
+}
+
+.faq-answer ol {
+  list-style-type: decimal;
+  padding-left: 24px;
+  margin-bottom: 12px;
+}
+
+.faq-answer li {
+  margin-bottom: 5px;
+}
+
+.faq-answer h2,
+.faq-answer h3,
+.faq-answer h4 {
+  font-weight: 600;
+  margin-top: 16px;
+  margin-bottom: 10px;
+}
+
+.faq-answer img {
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border-radius: 6px;
+}
+
+.faq-answer {
+  overflow-x: auto;
+}
+
+.faq-answer table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 15px 0;
+}
+
+.faq-answer th,
+.faq-answer td {
+  border: 1px solid #e5e7eb;
+  padding: 10px;
+  text-align: left;
+}
+
+.faq-answer th {
+  background: #f3f4f6;
+  font-weight: 600;
+}
+
+.faq-answer blockquote {
+  border-left: 3px solid #e5e7eb;
+  padding-left: 15px;
+  margin: 12px 0;
+}

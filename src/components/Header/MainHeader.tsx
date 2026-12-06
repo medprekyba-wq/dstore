@@ -86,7 +86,7 @@ const MainHeader = ({ headerData }: IProps) => {
               <div className="hidden lg:block">
                 <p className="text-sm font-medium text-white">
                   {headerData?.headerText ||
-                    "Get free delivery on orders over $100"}
+                    "Fast Worldwide Delivery"}
                 </p>
               </div>
               <div className="flex divide-x divide-white/20">

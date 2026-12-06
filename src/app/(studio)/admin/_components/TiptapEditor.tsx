@@ -75,11 +75,14 @@ const TiptapEditor = ({
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
+   StarterKit.configure({
+    link: false,
+    underline: false,
+  }),
 
-      Underline,
+  Underline,
 
-      Link.configure({
+  Link.configure({
         openOnClick: false,
         autolink: true,
         linkOnPaste: true,

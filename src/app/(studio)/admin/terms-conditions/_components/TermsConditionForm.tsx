@@ -6,7 +6,7 @@ import cn from "@/utils/cn";
 import { useRouter } from "next/navigation";
 import { TermsConditions } from "@prisma/client";
 import toast from "react-hot-toast";
-import QuillEditor from "../../_components/QuillEditor";
+import TiptapEditor from "../../_components/TiptapEditor";
 import { createTermsCondition, updateTermsCondition } from "@/app/actions/terms-condition";
 
 interface TermsConditionInput {
@@ -133,25 +133,32 @@ export default function TermsConditionForm({
                     )}
                 />
 
-                {/* Quill Editor for Body */}
+                {/* TipTap Editor for Body */}
                 <Controller
                     control={control}
                     name="description"
                     rules={{
                         required: "Description is required",
                         validate: (value) =>
-                            value.trim() === "" || value === "<p><br></p>"
+                            !value?.replace(/<[^>]*>/g, "").replace(/&nbsp;|&#160;/gi, " ").trim()
                                 ? "Description is required"
                                 : true,
                     }}
                     render={({ field, fieldState }) => (
-                        <QuillEditor
-                            label="Description"
-                            required
-                            value={field.value}
-                            onChange={field.onChange}
-                            errMsg={fieldState.error?.message}
-                        />
+                        <div className="w-full">
+                            <TiptapEditor
+                                label="Description"
+                                value={field.value ?? ""}
+                                onChange={field.onChange}
+                                placeholder="Enter Terms and Conditions..."
+                                minHeight={500}
+                            />
+                            {fieldState.error && (
+                                <p className="mt-2 text-sm text-red">
+                                    {fieldState.error.message}
+                                </p>
+                            )}
+                        </div>
                     )}
                 />
             </div>
@@ -163,7 +170,7 @@ export default function TermsConditionForm({
                 )}
                 disabled={isLoading}
             >
-                {isLoading ? "Saving..." : termsItem ? "Update Privacy Policy" : "Save Privacy Policy"}
+                {isLoading ? "Saving..." : termsItem ? "Update Terms and Conditions" : "Save Terms and Conditions"}
             </button>
         </form>
     );

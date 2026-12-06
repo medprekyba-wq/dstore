@@ -74,6 +74,7 @@ model Review {
 
 model Order {
   id             String             @id @default(cuid())
+  orderNumber    Int    @unique @default(autoincrement())
   userId         String?
   billing        Json
   shipping       Json?
@@ -114,16 +115,16 @@ model Address {
 }
 
 model Category {
-  id          Int       @id @default(autoincrement())
-  title       String    @unique
+  id          Int        @id @default(autoincrement())
+  title       String     @unique
   img         String
   description String
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  slug        String    @unique
-  parentId Int?
-  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
-  children Category[] @relation("CategoryHierarchy")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  slug        String     @unique
+  parentId    Int?
+  parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryHierarchy")
   products    Product[]
 }
 
@@ -150,19 +151,38 @@ model Product {
   heroSliders           HeroSlider[]
   category              Category                @relation(fields: [categoryId], references: [id])
   productImages         ProductImage[]
-  productVariants       ProductVariant[]        @relation("ProductVariants")
+  variantGroups         ProductVariantGroup[]
   reviews               Review[]
   features              String?
   manufacturer          String?
 }
 
-model ProductVariant {
-  id        String  @id @default(cuid())
-  color     String
-  size      String  @default("")
-  isDefault Boolean @default(false)
+model ProductVariantGroup {
+  id        String                 @id @default(cuid())
+  name      String
+  showName  Boolean                @default(true)
+  position  Int                    @default(0)
   productId String
-  product   Product @relation("ProductVariants", fields: [productId], references: [id], onDelete: Cascade)
+  product   Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
+  options   ProductVariantOption[]
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+
+  @@index([productId])
+}
+
+model ProductVariantOption {
+  id              String              @id @default(cuid())
+  name            String
+  priceAdjustment Decimal             @default(0)
+  isDefault       Boolean             @default(false)
+  position        Int                 @default(0)
+  groupId         String
+  group           ProductVariantGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([groupId])
 }
 
 model ProductImage {
@@ -292,7 +312,7 @@ model TermsConditions {
 model SeoSetting {
   id              Int      @id @default(autoincrement())
   favicon         String?
-  siteName        String?  @default("Cozy-commerce")
+  siteName        String?  @default("DiagnoStore.com")
   siteTitle       String?  @default("Home Page")
   metadescription String?
   metaImage       String?

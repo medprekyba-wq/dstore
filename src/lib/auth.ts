@@ -6,6 +6,7 @@ import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import type { Adapter } from "next-auth/adapters";
 import { getServerSession } from "next-auth/next";
+import { connection } from "next/server";
 import { rateLimit } from "./rateLimit";
 import { prisma } from "./prismaDB";
 
@@ -113,15 +114,22 @@ export const authOptions: NextAuthOptions = {
     },
 
   },
-  debug: process.env.NODE_ENV === "development",
+  debug: false,
 };
 
 
 export async function authenticate() {
+  await connection();
+
   const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== "ADMIN" && session.user.role !== "MANAGER") {
+
+  if (
+    !session ||
+    (session.user.role !== "ADMIN" &&
+      session.user.role !== "MANAGER")
+  ) {
     return null;
   }
+
   return session;
 }
-

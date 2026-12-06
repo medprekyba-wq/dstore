@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 const quickLinks = [
+  { id: 6, label: "Shipping & Delivery", href: "/terms-condition#shipping-delivery" },
+  { id: 7, label: "Returns & Refunds", href: "/returns-refunds" },
   {
     id: 1,
     label: "Privacy Policy",
@@ -16,11 +18,11 @@ const quickLinks = [
     label: "Terms of Use",
     href: "/terms-condition",
   },
-//  {
-//    id: 4,
-//    label: "FAQ's",
-//    href: "#",
-//  },
+  {
+    id: 4,
+    label: "FAQ",
+    href: "/faq",
+  },
   {
     id: 5,
     label: "Contact",

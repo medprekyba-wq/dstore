@@ -74,7 +74,7 @@ model Review {
 
 model Order {
   id             String             @id @default(cuid())
-  orderNumber    Int    @unique @default(autoincrement())
+  orderNumber    Int                @unique @default(autoincrement())
   userId         String?
   billing        Json
   shipping       Json?
@@ -126,6 +126,7 @@ model Category {
   parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
   children    Category[] @relation("CategoryHierarchy")
   products    Product[]
+  faqs        Faq[]
 }
 
 model Product {
@@ -155,6 +156,7 @@ model Product {
   reviews               Review[]
   features              String?
   manufacturer          String?
+  faqs                  Faq[]
 }
 
 model ProductVariantGroup {
@@ -370,4 +372,33 @@ enum AddressType {
   SHIPPING
   BILLING
   ALL
+}
+
+enum FaqScope {
+  GLOBAL
+  PRODUCT
+  CATEGORY
+  PAGE
+}
+
+model Faq {
+  id         String    @id @default(cuid())
+  question   String
+  answer     String    @db.Text
+  group      String?
+  scope      FaqScope  @default(GLOBAL)
+  productId  String?
+  categoryId Int?
+  pageSlug   String?
+  sortOrder  Int       @default(0)
+  isActive   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  product    Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([scope, isActive, sortOrder])
+  @@index([productId, isActive, sortOrder])
+  @@index([categoryId, isActive, sortOrder])
+  @@index([pageSlug, isActive, sortOrder])
 }

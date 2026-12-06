@@ -3,7 +3,9 @@ const { PrismaClient } = require("@prisma/client");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   cacheComponents: true,
+  partialPrefetching: true,
   reactStrictMode: false,
+  agentRules: false,
 
   images: {
     remotePatterns: [

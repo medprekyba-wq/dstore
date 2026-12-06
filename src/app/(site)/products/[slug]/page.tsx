@@ -1,3 +1,6 @@
+import { STORE_ID } from "@/lib/structured-data/organization";
+import FAQSection from "@/components/FAQ/FAQSection";
+import { getProductFAQs } from "@/lib/faq";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -298,7 +301,8 @@ export default async function ProductDetails({ params }: Props) {
 
             seller: {
               "@type": "Organization",
-              name: "DiagnoStore Ltd.",
+              "@id": STORE_ID,
+              name: "DiagnoStore",
             },
           },
         }
@@ -308,6 +312,8 @@ export default async function ProductDetails({ params }: Props) {
   // ====================================================
   // RENDER
   // ====================================================
+
+  const faqItems = await getProductFAQs(product.id);
 
   return (
     <main>
@@ -340,6 +346,8 @@ export default async function ProductDetails({ params }: Props) {
       />
 
       <ShopDetails product={product as IProductByDetails} />
+
+      <FAQSection items={faqItems} />
 
       <RecentlyViewedItems products={recentProducts} />
     </main>

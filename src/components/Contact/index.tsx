@@ -1,6 +1,5 @@
 "use client";
 
-import { EmailIcon, MapIcon } from "@/assets/icons";
 import Loader from "@/components/Common/Loader";
 import { InputGroup } from "@/components/ui/input";
 import cn from "@/utils/cn";
@@ -69,45 +68,39 @@ const Contact = () => {
 
   return (
     <>
-      <section className="pb-20 overflow-hidden bg-gray-2">
-        <div className="w-full px-4 mx-auto max-w-7xl sm:px-8 xl:px-0">
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-
-            {/* Contact Information */}
-            <div className="w-full bg-white xl:col-span-3 rounded-xl shadow-1">
-              <div className="py-5 px-4 sm:px-7.5 border-b border-gray-3">
-                <p className="text-xl font-medium text-dark">
-                  Contact Information
-                </p>
+      <section className="bg-white py-8 md:py-12">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-8">
+          <header className="mb-8 border-b border-[#e5e7eb] pb-5">
+            <h1 className="mb-2 text-3xl font-semibold text-dark">Contact Us</h1>
+            <p className="text-base text-dark">Contact us for product enquiries, order assistance and technical support.</p>
+          </header>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <aside className="min-w-0 space-y-4 lg:col-span-4">
+              <h2 className="text-xl font-semibold text-dark">Company Information</h2>
+              <div className="space-y-1 text-base">
+                <p className="font-medium text-dark">DiagnoStore</p>
+                <p>Operated by MB MED Prekyba</p>
               </div>
-
-              <div className="p-4 sm:p-7.5">
-                <div className="flex flex-col gap-4">
-
-                  <p className="flex items-center gap-4">
-                    <EmailIcon
-                      width={22}
-                      height={22}
-                      className="fill-blue"
-                    />
-                    Email: orders@diagnostore.com
-                  </p>
-
-                  <p className="flex gap-4">
-                    <MapIcon
-                      width={22}
-                      height={22}
-                      className="fill-blue shrink-0"
-                    />
-                    Address: H. Manto st. 3, Klaipeda, LTU
-                  </p>
-
-                </div>
+              <div className="border-t border-[#e5e7eb] pt-4">
+                <h3 className="mb-1 text-base font-medium text-dark">Registered Address</h3>
+                <address className="text-base not-italic">
+                  H. Manto str. 3<br />
+                  LT-92128 Klaipėda<br />
+                  Lithuania, European Union
+                </address>
               </div>
-            </div>
-
-            {/* Contact Form */}
-            <div className="xl:col-span-9 w-full bg-white rounded-xl shadow-1 p-4 sm:p-7.5 xl:p-10">
+              <dl className="space-y-3 border-t border-[#e5e7eb] pt-4 text-base">
+                <div><dt className="font-medium text-dark">Company Registration Number</dt><dd>305641447</dd></div>
+                <div><dt className="font-medium text-dark">VAT Number</dt><dd>LT100016491413</dd></div>
+                <div><dt className="font-medium text-dark">EUDAMED Importer SRN</dt><dd>LT-IM-000062061</dd></div>
+              </dl>
+              <div className="border-t border-[#e5e7eb] pt-4">
+                <h3 className="mb-1 text-base font-medium text-dark">Customer Support</h3>
+                <a className="break-all text-base text-blue hover:underline" href="mailto:orders@diagnostore.com">orders@diagnostore.com</a>
+              </div>
+            </aside>
+            <div className="min-w-0 lg:col-span-8 lg:border-l lg:border-[#e5e7eb] lg:pl-8">
+              <h2 className="mb-5 text-xl font-semibold text-dark">Send us a message</h2>
               <form onSubmit={handleSubmit(onSubmit)}>
 
                 {/* Honeypot - hidden from real users */}
@@ -135,7 +128,7 @@ const Contact = () => {
                 </div>
 
                 {/* First Name / Last Name */}
-                <div className="flex flex-col gap-5 mb-5 lg:flex-row sm:gap-8">
+                <div className="flex flex-col gap-4 mb-4 lg:flex-row">
 
                   <Controller
                     control={control}
@@ -192,7 +185,7 @@ const Contact = () => {
                 </div>
 
                 {/* Subject / Email */}
-                <div className="flex flex-col gap-5 mb-5 lg:flex-row sm:gap-8">
+                <div className="flex flex-col gap-4 mb-4 lg:flex-row">
 
                   <Controller
                     control={control}
@@ -254,7 +247,7 @@ const Contact = () => {
                 </div>
 
                 {/* Message */}
-                <div className="mb-7.5">
+                <div className="mb-5">
                   <label
                     htmlFor="message"
                     className="block mb-1.5 text-sm text-gray-6"
@@ -326,6 +319,7 @@ const Contact = () => {
             </div>
 
           </div>
+
         </div>
       </section>
     </>

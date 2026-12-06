@@ -77,6 +77,11 @@ const sidebarMenuData = [
     icon: <ReviewIcon />,
   },
   {
+    title: "FAQs",
+    href: "/admin/faqs",
+    icon: <PostIcon />,
+  },
+  {
     title: "Settings",
     icon: <AccountSettingIcon />,
     children: [

@@ -1,3 +1,5 @@
+import FAQSection from "@/components/FAQ/FAQSection";
+import { getCategoryFAQs } from "@/lib/faq";
 import type { Metadata } from "next";
 import Breadcrumb from "@/components/Common/Breadcrumb";
 import ShopWithoutSidebar from "@/components/ShopWithoutSidebar";
@@ -450,6 +452,8 @@ async function AsyncCategoryContent({
   // RENDER
   // ====================================================
 
+  const faqItems = await getCategoryFAQs(categoryData.id);
+
   return (
     <main>
       <Breadcrumb
@@ -464,6 +468,8 @@ async function AsyncCategoryContent({
           sort: sort ?? "",
         }}
       />
+      <FAQSection items={faqItems} />
+
     </main>
   );
 }

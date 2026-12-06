@@ -6,7 +6,7 @@ import cn from "@/utils/cn";
 import { useRouter } from "next/navigation";
 import { PrivacyPolicy } from "@prisma/client";
 import toast from "react-hot-toast";
-import QuillEditor from "../../_components/QuillEditor";
+import TiptapEditor from "../../_components/TiptapEditor";
 import { createPrivacyPolicy, updatePrivacyPolicy } from "@/app/actions/privacy-policy";
 
 interface PrivacyPolicyInput {
@@ -106,7 +106,7 @@ export default function PrivacyPolicyForm({
                     )}
                 />
 
-                {/* Quill Editor for Body */}
+                {/* TipTap Editor for Body */}
                 <Controller
                     control={control}
                     name="description"
@@ -118,13 +118,16 @@ export default function PrivacyPolicyForm({
                                 : true,
                     }}
                     render={({ field, fieldState }) => (
-                        <QuillEditor
+                        <div className="w-full">
+                        <TiptapEditor
                             label="Description"
-                            required
-                            value={field.value}
+                            value={field.value ?? ""}
                             onChange={field.onChange}
-                            errMsg={fieldState.error?.message}
+                            placeholder="Enter Privacy Policy..."
+                            minHeight={500}
                         />
+                        {fieldState.error && <p className="mt-2 text-sm text-red">{fieldState.error.message}</p>}
+                        </div>
                     )}
                 />
             </div>

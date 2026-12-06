@@ -1,10 +1,11 @@
+import { getGlobalFAQs } from "@/lib/faq";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prismaDB";
 
 const BASE_URL = "https://www.diagnostore.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, categories] = await Promise.all([
+  const [products, categories, faqs] = await Promise.all([
     prisma.product.findMany({
       select: {
         slug: true,
@@ -17,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         updatedAt: true,
       },
     }),
+    getGlobalFAQs(),
   ]);
 
   const productUrls: MetadataRoute.Sitemap = products.map(
@@ -38,6 +40,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   const staticUrls: MetadataRoute.Sitemap = [
+    { url: `${BASE_URL}/terms-condition`, changeFrequency: "monthly" },
+    { url: `${BASE_URL}/returns-refunds`, changeFrequency: "monthly" },
     {
       url: BASE_URL,
       changeFrequency: "daily",
@@ -62,6 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticUrls,
+    ...(faqs.length ? [{ url: `${BASE_URL}/faq`, changeFrequency: "weekly" as const }] : []),
     ...categoryUrls,
     ...productUrls,
   ];

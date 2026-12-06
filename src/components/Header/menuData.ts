@@ -13,6 +13,10 @@ export const menuData: MenuItem[] = [
     title: "Account",
     path: "/signin",
   },
+  {
+  title: "FAQ",
+  path: "/faq",
+  },
 /*
   {
     title: "Pages",
