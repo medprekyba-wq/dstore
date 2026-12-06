@@ -1,4 +1,4 @@
-import { SHIPPING_CONFIG } from "@/lib/shipping-config";
+import { SHIPPING_COUNTRIES } from "@/lib/countries";
 
 export const RETURN_DAYS = 30;
 
@@ -7,7 +7,7 @@ export function returnPolicy(url: string) {
     "@type": "MerchantReturnPolicy",
     "@id": `${url}/returns-refunds#policy`,
     merchantReturnLink: `${url}/returns-refunds`,
-    applicableCountry: SHIPPING_CONFIG.regions.flatMap(region => [...region.countries]),
+    applicableCountry: [...SHIPPING_COUNTRIES],
     returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
     merchantReturnDays: RETURN_DAYS,
     returnMethod: "https://schema.org/ReturnByMail",

@@ -1,3 +1,9 @@
+import { SHIPPING_COUNTRIES } from "./countries";
+
+const EU_COUNTRIES: readonly string[] = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE"];
+const NORTH_AMERICA_COUNTRIES: readonly string[] = ["US","CA"];
+export const PRIMARY_SHIPPING_COUNTRIES = SHIPPING_COUNTRIES.filter(country => EU_COUNTRIES.includes(country) || NORTH_AMERICA_COUNTRIES.includes(country));
+
 export const SHIPPING_CONFIG = {
   currency: "USD", originCountry: "LT", showExpressShipping: false,
   handling: { min: 1, max: 2 },
@@ -12,9 +18,9 @@ export const SHIPPING_CONFIG = {
     dhl: { name: "DHL", price: 90, image: "/images/checkout/dhl.svg" },
   },
   regions: [
-    { name: "European Union", countries: ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE"], min: 7, max: 12 },
-    { name: "United States and Canada", countries: ["US","CA"], min: 7, max: 14 },
-    { name: "Other countries worldwide", countries: [], min: 10, max: 24 },
+    { name: "European Union", countries: SHIPPING_COUNTRIES.filter(country => EU_COUNTRIES.includes(country)), min: 7, max: 12 },
+    { name: "United States and Canada", countries: SHIPPING_COUNTRIES.filter(country => NORTH_AMERICA_COUNTRIES.includes(country)), min: 7, max: 14 },
+    { name: "Other countries worldwide", countries: SHIPPING_COUNTRIES.filter(country => !PRIMARY_SHIPPING_COUNTRIES.includes(country)), min: 10, max: 24 },
   ],
 } as const;
 export function calculateShippingPrice(total: number): number {
