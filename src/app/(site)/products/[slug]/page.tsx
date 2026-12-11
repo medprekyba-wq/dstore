@@ -1,5 +1,3 @@
-import { returnPolicy } from "@/lib/structured-data/returns";
-import { offerShippingDetails } from "@/lib/structured-data/shipping";
 import { STORE_ID } from "@/lib/structured-data/organization";
 import FAQSection from "@/components/FAQ/FAQSection";
 import { getProductFAQs } from "@/lib/faq";
@@ -310,8 +308,6 @@ export default async function ProductDetails({ params }: Props) {
                 : "https://schema.org/OutOfStock",
 
             itemCondition: "https://schema.org/NewCondition",
-            hasMerchantReturnPolicy: returnPolicy(SITE_URL),
-            shippingDetails: offerShippingDetails(currentPrice),
 
             seller: {
               "@type": "Organization",
