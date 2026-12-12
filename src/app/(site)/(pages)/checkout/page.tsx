@@ -8,6 +8,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
   return {
     title: `Checkout Page | ${site_name}`,
     description: `This is Checkout Page for ${site_name}`,
+    alternates: { canonical: "/checkout" },
+    robots: { index: false, follow: true },
   };
 };
 

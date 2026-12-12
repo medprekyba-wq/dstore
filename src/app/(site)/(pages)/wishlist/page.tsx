@@ -9,6 +9,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
   return {
     title: `Wishlist Page | ${site_name}`,
     description: `This is Wishlist Page for ${site_name}`,
+    alternates: { canonical: "/wishlist" },
+    robots: { index: false, follow: true },
   };
 };
 

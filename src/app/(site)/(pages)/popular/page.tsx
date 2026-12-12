@@ -9,19 +9,21 @@ import { Suspense } from "react";
 export const generateMetadata = async (): Promise<Metadata> => {
   const site_name = await getSiteName();
   return {
-    title: `Shop Popular Page | ${site_name}`,
-    description: `This is Shop Popular Page for ${site_name}`,
+    title: `Popular Medical Equipment | ${site_name}`,
+    description: `Browse popular medical equipment and diagnostic supplies at ${site_name}.`,
+    alternates: { canonical: "/popular" },
+    robots: { index: true, follow: true },
   };
 };
 
 type PageProps = {
   searchParams: Promise<{
-    sort: string;
+    sort?: string;
   }>;
 };
 
 async function PopularProducts({ searchParams }: PageProps) {
-  const { sort } = await searchParams;
+  const { sort = "popular" } = await searchParams;
 
   const orderBy =
     sort === "popular"
@@ -45,7 +47,7 @@ const ShopWithoutSidebarPage = ({ searchParams }: PageProps) => {
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },
-          { label: "Popular", href: "/popular?sort=popular" },
+          { label: "Popular", href: "/popular" },
         ]}
         seoHeading={true}
       />

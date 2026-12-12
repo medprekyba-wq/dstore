@@ -13,7 +13,9 @@ const dm_sans = DM_Sans({
 export async function generateMetadata(): Promise<Metadata> {
   const seoSettings = await getSeoSettings();
   const site_name = await getSiteName();
+
   return {
+    metadataBase: new URL("https://www.diagnostore.com"),
     title: `DiagnoStore | Medical Equipment and Diagnostic Devices`,
     description: "Get the best Medical Equipment and Diagnostic Devices Online. Worldwide Delivery.",
     keywords: seoSettings?.metaKeywords || "e-commerce, online store",
@@ -34,6 +36,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const seoSettings = await getSeoSettings();
+
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body suppressHydrationWarning={true} className={dm_sans.variable}>

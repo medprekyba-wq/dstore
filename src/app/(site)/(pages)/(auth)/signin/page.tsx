@@ -9,6 +9,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
   return {
     title: `Signin Page | ${site_name}`,
     description: `This is Signin Page for ${site_name}`,
+    alternates: { canonical: "/signin" },
+    robots: { index: false, follow: true },
   };
 };
 

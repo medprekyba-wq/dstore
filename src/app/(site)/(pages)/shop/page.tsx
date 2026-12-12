@@ -15,8 +15,10 @@ export const generateMetadata =
       await getSiteName();
 
     return {
-      title: `Shop With Sidebar Page | ${siteName}`,
-      description: `This is Shop With Sidebar Page for ${siteName}`,
+      title: `Shop Medical Equipment & Diagnostic Supplies | ${siteName}`,
+      description: `Shop medical equipment, diagnostic devices and medical supplies at ${siteName}.`,
+      alternates: { canonical: "/shop" },
+      robots: { index: true, follow: true },
     };
   };
 
@@ -44,8 +46,8 @@ const ShopWithSidebarPage = async ({
           },
           {
             label:
-              "Shop With Sidebar",
-            href: "/shop-with-sidebar",
+              "Shop",
+            href: "/shop",
           },
         ]}
         seoHeading={true}

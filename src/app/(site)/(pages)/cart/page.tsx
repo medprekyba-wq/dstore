@@ -9,6 +9,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
   return {
     title: `Cart Page | ${site_name}`,
     description: `This is Cart Page for ${site_name}`,
+    alternates: { canonical: "/cart" },
+    robots: { index: false, follow: true },
   };
 };
 

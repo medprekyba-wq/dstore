@@ -43,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/terms-condition`, changeFrequency: "monthly" },
     { url: `${BASE_URL}/returns-refunds`, changeFrequency: "monthly" },
     {
-      url: BASE_URL,
+      url: `${BASE_URL}/`,
       changeFrequency: "daily",
       priority: 1,
     },
@@ -51,6 +51,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${BASE_URL}/shop`,
       changeFrequency: "daily",
       priority: 0.9,
+    },
+    {
+      url: `${BASE_URL}/popular`,
+      changeFrequency: "daily",
+      priority: 0.7,
     },
     {
       url: `${BASE_URL}/blog`,

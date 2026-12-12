@@ -8,6 +8,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
   return {
     title: `Forgot Password Page | ${site_name}`,
     description: `This is Forgot Password Page for ${site_name}`,
+    alternates: { canonical: "/forgot-password" },
+    robots: { index: false, follow: true },
   };
 };
 
