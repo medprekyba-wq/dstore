@@ -1,51 +1,30 @@
 import Link from "next/link";
 
 const quickLinks = [
-  { id: 6, label: "Shipping & Delivery", href: "/terms-condition#shipping-delivery" },
-  { id: 7, label: "Returns & Refunds", href: "/returns-refunds" },
-  {
-    id: 1,
-    label: "Privacy Policy",
-    href: "/privacy-policy",
-  },
-//  {
-//    id: 2,
-//    label: "Refund Policy",
-//    href: "/terms-condition",
-//  },
-  {
-    id: 3,
-    label: "Terms of Use",
-    href: "/terms-condition",
-  },
-  {
-    id: 4,
-    label: "FAQ",
-    href: "/faq",
-  },
-  {
-    id: 5,
-    label: "Contact",
-    href: "/contact",
-  },
+  { label: "Shipping & Delivery", href: "/terms-condition#shipping-delivery" },
+  { label: "Returns & Refunds", href: "/returns-refunds" },
+  { label: "FAQ", href: "/faq" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 export default function QuickLinks() {
   return (
-
-<div className="footer-links pt-2"> 
-  <h2 className="text-base font-semibold text-dark">Quick Links:</h2> 
-  <ul> 
-    {quickLinks.map((link) => ( 
-      <li key={link.id}> 
-      <Link className="text-base duration-200 ease-out hover:text-blue" 
-      href={link.href}>{link.label}</Link> 
-      </li> ))
-    } 
-  </ul> 
-  </div>
-
-
-
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+      <h2 className="shrink-0 text-base font-bold text-dark">
+        Help & Support:
+      </h2>
+      <ul className="flex min-w-0 flex-row flex-wrap items-baseline gap-x-6 gap-y-1">
+        {quickLinks.map((link) => (
+          <li key={link.href}>
+            <Link
+              className="text-base duration-200 ease-out hover:text-blue"
+              href={link.href}
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

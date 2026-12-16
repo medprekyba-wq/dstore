@@ -40,6 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   const staticUrls: MetadataRoute.Sitemap = [
+    { url: `${BASE_URL}/sitemap`, changeFrequency: "weekly" },
     { url: `${BASE_URL}/terms-condition`, changeFrequency: "monthly" },
     { url: `${BASE_URL}/returns-refunds`, changeFrequency: "monthly" },
     {

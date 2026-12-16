@@ -1,35 +1,15 @@
 import Link from "next/link";
 
 const accountLinks = [
-  {
-    id: 1,
-    label: "Login / Register",
-    href: "/signin",
-  },
-  {
-    id: 2,
-    label: "Cart",
-    href: "/cart",
-  },
-  {
-    id: 3,
-    label: "Wishlist",
-    href: "/wishlist",
-  },
-  {
-    id: 4,
-    label: "Shop",
-    href: "/shop",
-  },
+  { label: "Login / Register", href: "/signin" },
 ];
+
 export default function AccountLinks() {
   return (
-    <div className="footer-links pt-2">
-      <h2 className="text-base font-semibold text-dark">Account:</h2>
-
-      <ul>
+    <div className="flex min-w-0 flex-col gap-1 lg:items-end lg:text-right">
+      <ul className="flex min-w-0 flex-col gap-1 lg:items-end lg:text-right">
         {accountLinks.map((link) => (
-          <li key={link.id}>
+          <li key={link.href}>
             <Link
               className="text-base duration-200 ease-out hover:text-blue"
               href={link.href}
@@ -38,6 +18,15 @@ export default function AccountLinks() {
             </Link>
           </li>
         ))}
+        <li className="flex items-baseline gap-2">
+          <Link className="text-base duration-200 ease-out hover:text-blue" href="/cart">
+            Cart
+          </Link>
+          <span aria-hidden="true">|</span>
+          <Link className="text-base duration-200 ease-out hover:text-blue" href="/wishlist">
+            Wishlist
+          </Link>
+        </li>
       </ul>
     </div>
   );
