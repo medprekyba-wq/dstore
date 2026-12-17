@@ -19,6 +19,10 @@ export default function CategoryCarouselArea({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isEnd, setIsEnd] = useState(false);
 
+  const rootCategories = categories.filter(
+    (category) => category.parentId === null
+  );
+
   const handlePrev = useCallback(() => {
     if (!sliderRef.current?.swiper) return;
     sliderRef.current.swiper.slidePrev();
@@ -95,8 +99,8 @@ export default function CategoryCarouselArea({
           },
         }}
       >
-        {categories.length > 0 &&
-          categories.map((item, key) => (
+        {rootCategories.length > 0 &&
+          rootCategories.map((item, key) => (
             <SwiperSlide key={key}>
               <SingleItem item={item} />
             </SwiperSlide>

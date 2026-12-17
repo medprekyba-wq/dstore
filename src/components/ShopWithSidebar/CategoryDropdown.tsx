@@ -68,6 +68,54 @@ const CategoryDropdown = ({
         parentId
     );
 
+  // Keep the active category branch open after navigation or remount.
+  const activeRootIds = new Set<number>();
+  for (const category of categories) {
+    if (!selectedCategories.includes(category.slug)) continue;
+    let root = category;
+    const visited = new Set<number>();
+    while (root.parentId !== null && !visited.has(root.id)) {
+      visited.add(root.id);
+      const parent = categories.find((item) => item.id === root.parentId);
+      if (!parent) break;
+      root = parent;
+    }
+    if (root.parentId === null) activeRootIds.add(root.id);
+  }
+
+  const [expandedCategories, setExpandedCategories] = useState<Set<number>>(
+    () => new Set<number>()
+  );
+  const [collapsedCategories, setCollapsedCategories] = useState<Set<number>>(
+    () => new Set<number>()
+  );
+
+  const isCategoryExpanded = (id: number) =>
+    !collapsedCategories.has(id) &&
+    (expandedCategories.has(id) || activeRootIds.has(id));
+
+  const toggleCategory = (id: number) => {
+    if (isCategoryExpanded(id)) {
+      setExpandedCategories((previous) => {
+        const next = new Set(previous);
+        next.delete(id);
+        return next;
+      });
+      setCollapsedCategories((previous) => new Set(previous).add(id));
+    } else {
+      openCategory(id);
+    }
+  };
+
+  const openCategory = (id: number) => {
+    setCollapsedCategories((previous) => {
+      const next = new Set(previous);
+      next.delete(id);
+      return next;
+    });
+    setExpandedCategories((previous) => new Set(previous).add(id));
+  };
+
   // =====================================================
   // CATEGORY FILTER
   // =====================================================
@@ -162,11 +210,30 @@ const CategoryDropdown = ({
         category.slug
       );
 
+    const hasChildren = level === 1 && getChildren(category.id).length > 0;
+    const isExpanded = isCategoryExpanded(category.id);
+
     return (
+      <div key={category.id} className="flex items-center gap-2">
+        {level === 1 && (
+          hasChildren ? (
+            <button
+              type="button"
+              className="w-4 shrink-0 text-center text-dark hover:text-blue"
+              aria-expanded={isExpanded}
+              aria-label={`${isExpanded ? "Collapse" : "Expand"} ${category.title}`}
+              onClick={() => toggleCategory(category.id)}
+            >
+              {isExpanded ? "−" : "+"}
+            </button>
+          ) : (
+            <span className="w-4 shrink-0" aria-hidden="true" />
+          )
+        )}
       <label
         htmlFor={`category-${category.id}`}
         key={category.id}
-        className="group flex cursor-pointer items-center justify-start gap-2 hover:text-blue"
+        className="group flex flex-1 min-w-0 cursor-pointer items-center justify-start gap-2 hover:text-blue"
         style={{
           paddingLeft:
             `${(level - 1) * 18}px`,
@@ -177,12 +244,12 @@ const CategoryDropdown = ({
           type="checkbox"
           className="sr-only peer"
           checked={isChecked}
-          onChange={(e) =>
-            handleCategory(
-              category.slug,
-              e.target.checked
-            )
-          }
+          onChange={(e) => {
+            if (hasChildren) {
+              openCategory(category.id);
+            }
+            handleCategory(category.slug, e.target.checked);
+          }}
         />
 
         {/* hierarchy marker */}
@@ -206,6 +273,7 @@ const CategoryDropdown = ({
           {category.productCount}
         </span>
       </label>
+      </div>
     );
   };
 
@@ -268,7 +336,7 @@ const CategoryDropdown = ({
                 )}
 
                 {/* LEVEL 2 */}
-                {level2Categories.map(
+                {isCategoryExpanded(level1.id) && level2Categories.map(
                   (level2) => {
                     const level3Categories =
                       getChildren(
