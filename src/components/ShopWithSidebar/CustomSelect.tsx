@@ -2,6 +2,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const options = [
+  { label: "Default", value: "default" },
   { label: "Latest Products", value: "latest" },
   { label: "Best Selling", value: "popular" },
 ];

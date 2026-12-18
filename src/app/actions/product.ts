@@ -295,6 +295,16 @@ export async function createProduct(formData: FormData) {
       10,
     );
 
+    const rawWeight = formData.get("weight");
+    const weight = rawWeight === null ? undefined :
+      typeof rawWeight === "string" && rawWeight.trim() !== ""
+        ? Number(rawWeight) : NaN;
+
+    if (weight !== undefined &&
+      (!Number.isInteger(weight) || weight < -2147483648 || weight > 2147483647)) {
+      return errorResponse(400, "Weight must be a valid whole number");
+    }
+
     const description =
       getOptionalString(formData, "description");
 
@@ -415,6 +425,7 @@ export async function createProduct(formData: FormData) {
         features,
         manufacturer,
         quantity,
+        weight: weight ?? 0,
 
         variantGroups: {
           create: variantGroups.map((group) => ({
@@ -740,6 +751,16 @@ export async function updateProduct(
       (formData.get("quantity") as string) || "",
       10,
     );
+
+    const rawWeight = formData.get("weight");
+    const weight = rawWeight === null ? undefined :
+      typeof rawWeight === "string" && rawWeight.trim() !== ""
+        ? Number(rawWeight) : NaN;
+
+    if (weight !== undefined &&
+      (!Number.isInteger(weight) || weight < -2147483648 || weight > 2147483647)) {
+      return errorResponse(400, "Weight must be a valid whole number");
+    }
 
     const description =
       getOptionalString(formData, "description");
@@ -1119,6 +1140,7 @@ export async function updateProduct(
             features,
             manufacturer,
             quantity,
+            ...(weight !== undefined ? { weight } : {}),
           },
         });
       });

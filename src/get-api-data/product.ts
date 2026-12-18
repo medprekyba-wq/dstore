@@ -202,12 +202,8 @@ export const getLatestProducts = async () => {
 
 export const getAllProducts = async (
   orderBy:
-    | { updatedAt?: Prisma.SortOrder }
-    | {
-        reviews: {
-          _count: Prisma.SortOrder;
-        };
-      } = {
+    | Prisma.ProductOrderByWithRelationInput
+    | Prisma.ProductOrderByWithRelationInput[] = {
     updatedAt: "desc",
   }
 ) => {
@@ -739,11 +735,15 @@ export const getShopData = async (params: {
 
   let productOrderBy:
     | Prisma.ProductOrderByWithRelationInput
-    | Prisma.ProductOrderByWithRelationInput[] = {
-    createdAt: "desc",
-  };
+    | Prisma.ProductOrderByWithRelationInput[] = [
+    { weight: "asc" },
+    { createdAt: "desc" },
+    { id: "desc" },
+  ];
 
-  if (sort === "popular") {
+  if (sort === "latest") {
+    productOrderBy = [{ createdAt: "desc" }, { id: "desc" }];
+  } else if (sort === "popular") {
     productOrderBy = {
       reviews: {
         _count: "desc",
