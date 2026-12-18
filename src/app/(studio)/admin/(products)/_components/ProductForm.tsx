@@ -18,7 +18,8 @@ import Image from "next/image";
 
 import { useRouter } from "next/navigation";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useId, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { Controller, useForm } from "react-hook-form";
 
@@ -221,6 +222,8 @@ export default function ProductAddForm({
   const router = useRouter();
 
   const [isLoading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<"general" | "details">("general");
+  const tabId = useId();
 
   const customAttributes = watch("customAttributes");
 
@@ -872,6 +875,7 @@ export default function ProductAddForm({
 
       ) {
 
+        setActiveTab("general");
         toast.error(
 
           "Discounted Price cannot be greater than Price"
@@ -1082,6 +1086,7 @@ export default function ProductAddForm({
 
         if (!group.name.trim()) {
 
+          setActiveTab("details");
           toast.error("Each variant group must have a name");
 
           return;
@@ -1090,6 +1095,7 @@ export default function ProductAddForm({
 
         if (!group.options || group.options.length === 0) {
 
+          setActiveTab("details");
           toast.error(
 
             `Variant group "${group.name}" must contain at least one option`
@@ -1110,6 +1116,7 @@ export default function ProductAddForm({
 
         ) {
 
+          setActiveTab("details");
           toast.error(
 
             `All options in "${group.name}" must have a name`
@@ -1210,6 +1217,7 @@ export default function ProductAddForm({
 
       if (images.length === 0) {
 
+        setActiveTab("general");
         toast.error(
 
           "At least one product image is required"
@@ -1536,15 +1544,65 @@ export default function ProductAddForm({
 
       <form
 
-        onSubmit={handleSubmit(
-
-          onSubmit
-
-        )}
+        onSubmit={handleSubmit(onSubmit, (formErrors) => {
+          setActiveTab(formErrors.variantGroups ? "details" : "general");
+        })}
+        onInvalidCapture={(event) => {
+          // Reveal the first invalid native input before the browser focuses it.
+          const target = event.target as HTMLElement;
+          if (event.currentTarget.querySelector(":invalid") !== target) return;
+          const tab = target.closest("[data-product-tab]")?.getAttribute("data-product-tab");
+          if ((tab === "general" || tab === "details") && tab !== activeTab) {
+            flushSync(() => setActiveTab(tab));
+          }
+        }}
 
       >
+        <div role="tablist" aria-label="Product information" className="flex gap-2 border-b border-gray-3 mb-5">
+          {([
+            { id: "general", label: "General" },
+            { id: "details", label: "Product Details" },
+          ] as const).map((tab) => (
+            <button
+              key={tab.id}
+              id={`${tabId}-${tab.id}-tab`}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              aria-controls={`${tabId}-${tab.id}-panel`}
+              tabIndex={activeTab === tab.id ? 0 : -1}
+              onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(event) => {
+                if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                event.preventDefault();
+                const nextTab = event.key === "Home" ? "general" :
+                  event.key === "End" ? "details" :
+                  tab.id === "general" ? "details" : "general";
+                setActiveTab(nextTab);
+                event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
+                  `[id="${tabId}-${nextTab}-tab"]`
+                )?.focus();
+              }}
+              className={cn(
+                "px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors focus-visible:outline-blue",
+                activeTab === tab.id
+                  ? "text-blue border-blue"
+                  : "text-gray-6 border-transparent hover:text-dark"
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-        <div className="flex flex-col gap-5 mb-5">
+        <div
+          id={`${tabId}-general-panel`}
+          role="tabpanel"
+          aria-labelledby={`${tabId}-general-tab`}
+          data-product-tab="general"
+          hidden={activeTab !== "general"}
+          className={activeTab === "general" ? "flex flex-col gap-5 mb-5" : "hidden"}
+        >
 
           {/* ============================================ */}
 
@@ -1668,119 +1726,11 @@ export default function ProductAddForm({
 
           {/* ============================================ */}
 
-          {/* DESCRIPTION */}
-
-          {/* ============================================ */}
-
-          <Controller
-
-            control={control}
-
-            name="description"
-
-            rules={{
-
-              required: false,
-
-            }}
-
-            render={({ field }) => (
-
-              <TiptapEditor
-
-                label="Description"
-
-                value={
-
-                  field.value || ""
-
-                }
-
-                onChange={
-
-                  field.onChange
-
-                }
-
-              />
-
-            )}
-
-          />
-
-          {/* ============================================ */}
-
-          {/* SHORT DESCRIPTION / CATEGORY */}
+          {/* CATEGORY / MANUFACTURER */}
 
           {/* ============================================ */}
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-
-            <Controller
-
-              control={control}
-
-              name="shortDescription"
-
-              rules={{
-
-                required:
-
-                  "Short Description is required",
-
-              }}
-
-              render={({
-
-                field,
-
-                fieldState,
-
-              }) => (
-
-                <InputGroup
-
-                  label="Short Description"
-
-                  type="text"
-
-                  placeholder="Write short description"
-
-                  {...field}
-
-                  required
-
-                  error={
-
-                    !!fieldState.error
-
-                  }
-
-                  errorMessage={
-
-                    fieldState.error
-
-                      ?.message
-
-                  }
-
-                  onChange={
-
-                    field.onChange
-
-                  }
-
-                  value={
-
-                    field.value
-
-                  }
-
-                />
-
-              )}
-
-            />
 
             <div>
 
@@ -1966,6 +1916,72 @@ export default function ProductAddForm({
 
             </div>
 
+            <Controller
+
+              control={control}
+
+              name="manufacturer"
+
+              rules={{
+
+                required:
+
+                  "Manufacturer is required",
+
+              }}
+
+              render={({
+
+                field,
+
+                fieldState,
+
+              }) => (
+
+                <InputGroup
+
+                  label="Manufacturer"
+
+                  type="text"
+
+                  placeholder="Enter manufacturer name.."
+
+                  required
+
+                  error={
+
+                    !!fieldState.error
+
+                  }
+
+                  errorMessage={
+
+                    fieldState.error
+
+                      ?.message
+
+                  }
+
+                  {...field}
+
+                  onChange={
+
+                    field.onChange
+
+                  }
+
+                  value={
+
+                    field.value
+
+                  }
+
+                />
+
+              )}
+
+            />
+
           </div>
 
           {/* ============================================ */}
@@ -2094,71 +2110,11 @@ export default function ProductAddForm({
 
           {/* ============================================ */}
 
-          {/* OFFERS / TAGS */}
+          {/* QUANTITY / SKU / WEIGHT */}
 
           {/* ============================================ */}
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-
-            <TagInput
-
-              name="offers"
-
-              label="Enter Multiple Offers"
-
-              control={control}
-
-            />
-
-            <TagInput
-
-              name="tags"
-
-              label="Enter Multiple Tags"
-
-              control={control}
-
-            />
-
-          </div>
-
-          {/* ============================================ */}
-
-          {/* SKU / QUANTITY / WEIGHT */}
-
-          {/* ============================================ */}
-
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-
-            <Controller
-
-              control={control}
-
-              name="sku"
-
-              render={({ field }) => (
-
-                <InputGroup
-
-                  label="SKU"
-
-                  type="text"
-
-                  {...field}
-
-                  value={field.value ?? ""}
-
-                  onChange={
-
-                    field.onChange
-
-                  }
-
-                />
-
-              )}
-
-            />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
 
             <Controller
 
@@ -2219,6 +2175,36 @@ export default function ProductAddForm({
             />
 
             <Controller
+
+              control={control}
+
+              name="sku"
+
+              render={({ field }) => (
+
+                <InputGroup
+
+                  label="SKU"
+
+                  type="text"
+
+                  {...field}
+
+                  value={field.value ?? ""}
+
+                  onChange={
+
+                    field.onChange
+
+                  }
+
+                />
+
+              )}
+
+            />
+
+            <Controller
               control={control}
               name="weight"
               rules={{
@@ -2244,14 +2230,200 @@ export default function ProductAddForm({
                     error={!!fieldState.error}
                     errorMessage={fieldState.error?.message}
                   />
-                  <p className="text-sm text-gray-6 mt-1.5">
-                    Lower values appear first in the default shop order. Default: 0.
-                  </p>
                 </div>
               )}
             />
 
           </div>
+
+          {/* ============================================ */}
+
+          {/* OFFERS / TAGS */}
+
+          {/* ============================================ */}
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+
+            <TagInput
+
+              name="offers"
+
+              label="Enter Multiple Offers"
+
+              control={control}
+
+            />
+
+            <TagInput
+
+              name="tags"
+
+              label="Enter Multiple Tags"
+
+              control={control}
+
+            />
+
+          </div>
+
+          {/* ============================================ */}
+
+          {/* FEATURES */}
+
+          {/* ============================================ */}
+
+          <Controller
+
+            control={control}
+
+            name="features"
+
+            rules={{
+
+              required: false,
+
+            }}
+
+            render={({ field }) => (
+
+              <div className="[&_.tiptap-editor]:min-h-[140px]!">
+                <TiptapEditor
+
+                  label="Key Features"
+                  minHeight={150}
+
+                  value={
+
+                    field.value || ""
+
+                  }
+
+                  onChange={
+
+                    field.onChange
+
+                  }
+
+                />
+              </div>
+
+            )}
+
+          />
+
+          {/* ============================================ */}
+
+          {/* SHORT DESCRIPTION */}
+
+          {/* ============================================ */}
+
+          <Controller
+
+            control={control}
+
+            name="shortDescription"
+
+            rules={{
+
+              required:
+
+                "Short Description is required",
+
+            }}
+
+            render={({
+
+              field,
+
+              fieldState,
+
+            }) => (
+
+              <InputGroup
+
+                label="Short Description"
+
+                type="text"
+
+                placeholder="Write short description"
+
+                {...field}
+
+                required
+
+                error={
+
+                  !!fieldState.error
+
+                }
+
+                errorMessage={
+
+                  fieldState.error
+
+                    ?.message
+
+                }
+
+                onChange={
+
+                  field.onChange
+
+                }
+
+                value={
+
+                  field.value
+
+                }
+
+              />
+
+            )}
+
+          />
+
+          {/* ============================================ */}
+
+          {/* DESCRIPTION */}
+
+          {/* ============================================ */}
+
+          <Controller
+
+            control={control}
+
+            name="description"
+
+            rules={{
+
+              required: false,
+
+            }}
+
+            render={({ field }) => (
+
+              <TiptapEditor
+
+                label="Description"
+
+                value={
+
+                  field.value || ""
+
+                }
+
+                onChange={
+
+                  field.onChange
+
+                }
+
+              />
+
+            )}
+
+          />
 
           {/* ============================================ */}
 
@@ -2382,6 +2554,63 @@ export default function ProductAddForm({
             </button>
 
           </div>
+
+          {/* ============================================ */}
+
+          {/* BODY */}
+
+          {/* ============================================ */}
+
+{/*
+
+          <Controller
+
+            control={control}
+
+            name="body"
+
+            rules={{
+
+              required: false,
+
+            }}
+
+            render={({ field }) => (
+
+              <TiptapEditor
+
+                label="Body"
+
+                value={
+
+                  field.value || ""
+
+                }
+
+                onChange={
+
+                  field.onChange
+
+                }
+
+              />
+
+            )}
+
+          />
+
+*/}
+
+        </div>
+
+        <div
+          id={`${tabId}-details-panel`}
+          role="tabpanel"
+          aria-labelledby={`${tabId}-details-tab`}
+          data-product-tab="details"
+          hidden={activeTab !== "details"}
+          className={activeTab === "details" ? "flex flex-col gap-5 mb-5" : "hidden"}
+        >
 
           {/* ============================================ */}
 
@@ -3148,166 +3377,6 @@ export default function ProductAddForm({
             </button>
 
           </div>
-
-          {/* ============================================ */}
-
-          {/* MANUFACTURER */}
-
-          {/* ============================================ */}
-
-          <Controller
-
-            control={control}
-
-            name="manufacturer"
-
-            rules={{
-
-              required:
-
-                "Manufacturer is required",
-
-            }}
-
-            render={({
-
-              field,
-
-              fieldState,
-
-            }) => (
-
-              <InputGroup
-
-                label="Manufacturer"
-
-                type="text"
-
-                placeholder="Enter manufacturer name.."
-
-                required
-
-                error={
-
-                  !!fieldState.error
-
-                }
-
-                errorMessage={
-
-                  fieldState.error
-
-                    ?.message
-
-                }
-
-                {...field}
-
-                onChange={
-
-                  field.onChange
-
-                }
-
-                value={
-
-                  field.value
-
-                }
-
-              />
-
-            )}
-
-          />
-
-          {/* ============================================ */}
-
-          {/* FEATURES */}
-
-          {/* ============================================ */}
-
-          <Controller
-
-            control={control}
-
-            name="features"
-
-            rules={{
-
-              required: false,
-
-            }}
-
-            render={({ field }) => (
-
-              <TiptapEditor
-
-                label="Key Features"
-
-                value={
-
-                  field.value || ""
-
-                }
-
-                onChange={
-
-                  field.onChange
-
-                }
-
-              />
-
-            )}
-
-          />
-
-          {/* ============================================ */}
-
-          {/* BODY */}
-
-          {/* ============================================ */}
-
-{/*
-
-          <Controller
-
-            control={control}
-
-            name="body"
-
-            rules={{
-
-              required: false,
-
-            }}
-
-            render={({ field }) => (
-
-              <TiptapEditor
-
-                label="Body"
-
-                value={
-
-                  field.value || ""
-
-                }
-
-                onChange={
-
-                  field.onChange
-
-                }
-
-              />
-
-            )}
-
-          />
-
-*/}
 
         </div>
 
