@@ -85,6 +85,8 @@ type IProductAllField = {
 
   quantity: number;
 
+  weight: number;
+
   body?: string;
 
   features?: string;

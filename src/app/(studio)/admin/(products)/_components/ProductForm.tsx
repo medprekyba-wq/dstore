@@ -206,6 +206,8 @@ export default function ProductAddForm({
 
       quantity: product?.quantity || 0,
 
+      weight: product?.weight ?? 0,
+
       body: product?.body || "",
 
       features: product?.features || "",
@@ -974,6 +976,8 @@ export default function ProductAddForm({
 
       );
 
+      formData.append("weight", String(data.weight));
+
       formData.append(
 
         "description",
@@ -1481,6 +1485,10 @@ export default function ProductAddForm({
       quantity:
 
         product.quantity || 0,
+
+      weight:
+
+        product.weight ?? 0,
 
       body:
 
@@ -2116,7 +2124,7 @@ export default function ProductAddForm({
 
           {/* ============================================ */}
 
-          {/* SKU / QUANTITY */}
+          {/* SKU / QUANTITY / WEIGHT */}
 
           {/* ============================================ */}
 
@@ -2208,6 +2216,39 @@ export default function ProductAddForm({
 
               )}
 
+            />
+
+            <Controller
+              control={control}
+              name="weight"
+              rules={{
+                validate: (value) =>
+                  (Number.isInteger(value) &&
+                    value >= -2147483648 && value <= 2147483647) ||
+                  "Weight must be a whole number between -2147483648 and 2147483647",
+              }}
+              render={({ field, fieldState }) => (
+                <div>
+                  <InputGroup
+                    label="Weight"
+                    type="number"
+                    step="1"
+                    min={-2147483648}
+                    max={2147483647}
+                    {...field}
+                    value={field.value ?? ""}
+                    onChange={(e) => {
+                      const value = (e.target as HTMLInputElement).value;
+                      field.onChange(value === "" ? "" : Number(value));
+                    }}
+                    error={!!fieldState.error}
+                    errorMessage={fieldState.error?.message}
+                  />
+                  <p className="text-sm text-gray-6 mt-1.5">
+                    Lower values appear first in the default shop order. Default: 0.
+                  </p>
+                </div>
+              )}
             />
 
           </div>

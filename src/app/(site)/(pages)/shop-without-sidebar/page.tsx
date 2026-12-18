@@ -66,9 +66,13 @@ const AsyncShopWithoutSidebar = async ({
             _count: Prisma.SortOrder.desc,
           },
         }
-      : {
-          updatedAt: Prisma.SortOrder.desc,
-        };
+      : sort === "latest"
+        ? { updatedAt: Prisma.SortOrder.desc }
+        : [
+            { weight: Prisma.SortOrder.asc },
+            { updatedAt: Prisma.SortOrder.desc },
+            { id: Prisma.SortOrder.desc },
+          ];
 
   const products =
     await getAllProducts(orderBy);
