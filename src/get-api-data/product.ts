@@ -1,3 +1,4 @@
+import { diagnosticCollections, type DiagnosticCollectionSlug } from "@/lib/diagnostic-collections";
 import { prisma } from "@/lib/prismaDB";
 import { Prisma } from "@prisma/client";
 import { cacheTag } from "next/cache";
@@ -535,6 +536,63 @@ function getCategoryProductCount(
 }
 
 // ======================================================
+// GENERAL DIAGNOSTICS HOMEPAGE SECTION
+// ======================================================
+
+export const getDiagnosticCollectionData = async (collection: DiagnosticCollectionSlug) => {
+  "use cache";
+
+  cacheTag(collection, "products", "categories");
+
+  const settings = await prisma.generalDiagnosticsSetting.findUnique({
+    where: { id: diagnosticCollections[collection].id },
+    select: { categoryIds: true },
+  });
+
+  if (!settings?.categoryIds.length) {
+    return { categories: [], products: [] };
+  }
+
+  const categoryTree = await prisma.category.findMany({
+    select: { id: true, parentId: true, title: true, slug: true },
+    orderBy: { title: "asc" },
+  });
+
+  // Ignore deleted categories or categories that are no longer Level 1.
+  const selectedIds = new Set(settings.categoryIds);
+  const categories = categoryTree.filter(
+    (category) => category.parentId === null && selectedIds.has(category.id)
+  );
+
+  const productLimit = 8;
+  const categoryIds = Array.from(
+    new Set(
+      categories.flatMap((category) =>
+        collectCategoryAndDescendantIds(category.id, categoryTree)
+      )
+    )
+  );
+
+  if (!categoryIds.length) {
+    return { categories, products: [] };
+  }
+
+  // Sort across the entire collection before applying the eight-product limit.
+  const products = await prisma.product.findMany({
+    where: { categoryId: { in: categoryIds } },
+    orderBy: [{ weight: "asc" }, { id: "asc" }],
+    select: productListSelect,
+    take: productLimit,
+  });
+
+  return { categories, products: products.map(serializeListProduct) };
+};
+
+// Backwards-compatible entry point for the original homepage section.
+export const getGeneralDiagnosticsData = async () =>
+  getDiagnosticCollectionData("general-diagnostics");
+
+// ======================================================
 // GET SHOP DATA
 // ======================================================
 
@@ -840,3 +898,90 @@ export const getShopData = async (params: {
       highestPrice._max.price?.toNumber() ?? 0,
   };
 };
+
+// ======================================================
+// GENERAL DIAGNOSTICS CATALOG (full, scoped shop listing)
+// ======================================================
+
+export type GeneralDiagnosticsSearchParams = {
+  category?: string;
+  manufacturer?: string;
+  sort?: string;
+};
+
+export const getDiagnosticCollectionCatalogData = async (
+  collection: DiagnosticCollectionSlug,
+  params: GeneralDiagnosticsSearchParams
+) => {
+  "use cache";
+
+  cacheTag(collection, "products", "categories");
+
+  const { categories: selectedRoots } = await getDiagnosticCollectionData(collection);
+
+  // Never query an unrestricted shop when no Level 1 categories are selected.
+  if (!selectedRoots.length) return null;
+
+  const rootSlugs = selectedRoots.map((category) => category.slug);
+  const base = await getShopData({ category: rootSlugs.join(",") });
+
+  const scopeIds = new Set(
+    selectedRoots.flatMap((root) =>
+      collectCategoryAndDescendantIds(root.id, base.categories)
+    )
+  );
+
+  const categories = base.categories.filter((category) =>
+    scopeIds.has(category.id)
+  );
+  const allowedSlugs = new Set(categories.map((category) => category.slug));
+  const requestedSlugs = (params.category ?? "")
+    .split(",")
+    .map((slug) => slug.trim())
+    .filter(Boolean);
+  const validSlugs = requestedSlugs.filter((slug) => allowedSlugs.has(slug));
+
+  // If a URL contains only categories outside this collection, return no
+  // matching products rather than broadening the query.
+  const effectiveSlugs = requestedSlugs.length ? validSlugs : rootSlugs;
+  const sort =
+    params.sort === "latest" || params.sort === "popular"
+      ? params.sort
+      : undefined;
+
+  let products = base.products;
+  if (!effectiveSlugs.length) {
+    products = [];
+  } else if (requestedSlugs.length || sort) {
+    const filtered = await getShopData({
+      category: effectiveSlugs.join(","),
+      sort,
+    });
+    products = filtered.products;
+  }
+
+  const manufacturers = new Set(
+    (params.manufacturer ?? "")
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean)
+  );
+
+  if (manufacturers.size) {
+    products = products.filter((product) =>
+      manufacturers.has(product.manufacturer?.trim() ?? "")
+    );
+  }
+
+  return {
+    allProducts: base.products,
+    products,
+    categories,
+    allProductsCount: base.products.length,
+  };
+};
+
+// Backwards-compatible entry point for the existing General Diagnostics page.
+export const getGeneralDiagnosticsCatalogData = async (
+  params: GeneralDiagnosticsSearchParams
+) => getDiagnosticCollectionCatalogData("general-diagnostics", params);

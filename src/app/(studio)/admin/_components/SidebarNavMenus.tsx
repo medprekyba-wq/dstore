@@ -108,6 +108,18 @@ const sidebarMenuData = [
         href: "/admin/header-settings",
       },
       {
+        title: "General Diagnostics",
+        href: "/admin/general-diagnostics",
+      },
+      {
+        title: "Specialized Diagnostics",
+        href: "/admin/specialized-diagnostics",
+      },
+      {
+        title: "Diagnostic Testing",
+        href: "/admin/diagnostic-testing",
+      },
+      {
         title: "Hero Banner",
         href: "/admin/hero-banner",
       },

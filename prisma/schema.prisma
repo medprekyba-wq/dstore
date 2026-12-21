@@ -403,3 +403,9 @@ model Faq {
   @@index([categoryId, isActive, sortOrder])
   @@index([pageSlug, isActive, sortOrder])
 }
+
+// Homepage category selection (one settings row, id = 1).
+model GeneralDiagnosticsSetting {
+  id          Int   @id @default(1)
+  categoryIds Int[] @default([])
+}

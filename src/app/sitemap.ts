@@ -1,3 +1,5 @@
+import { getDiagnosticCollectionData } from "@/get-api-data/product";
+import { diagnosticCollectionSlugs } from "@/lib/diagnostic-collections";
 import { getGlobalFAQs } from "@/lib/faq";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prismaDB";
@@ -5,7 +7,7 @@ import { prisma } from "@/lib/prismaDB";
 const BASE_URL = "https://www.diagnostore.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, categories, faqs] = await Promise.all([
+  const [products, categories, faqs, diagnosticData] = await Promise.all([
     prisma.product.findMany({
       select: {
         slug: true,
@@ -19,6 +21,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
     }),
     getGlobalFAQs(),
+    Promise.all(diagnosticCollectionSlugs.map(async (slug) => ({
+      slug,
+      data: await getDiagnosticCollectionData(slug),
+    }))),
   ]);
 
   const productUrls: MetadataRoute.Sitemap = products.map(
@@ -72,6 +78,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticUrls,
+    ...diagnosticData
+      .filter(({ data }) => data.products.length > 0)
+      .map(({ slug }) => ({ url: `${BASE_URL}/${slug}`, changeFrequency: "weekly" as const, priority: 0.8 })),
     ...(faqs.length ? [{ url: `${BASE_URL}/faq`, changeFrequency: "weekly" as const }] : []),
     ...categoryUrls,
     ...productUrls,

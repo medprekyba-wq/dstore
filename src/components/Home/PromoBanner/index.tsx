@@ -5,7 +5,7 @@ import SmallPromoBanner from "./SmallPromoBanner";
 
 const PromoBanner = () => {
   return (
-    <section className="py-20 overflow-hidden">
+    <section className="pt-8 pb-8 last-of-type:pb-24 overflow-hidden">
       <div className="w-full px-4 mx-auto max-w-7xl sm:px-8 xl:px-0">
         <LargePromoBanner
           imageUrl="/images/promo/cholesterol-testing-device.png"

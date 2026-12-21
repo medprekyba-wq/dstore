@@ -6,6 +6,9 @@ import CountDown from "./Countdown";
 import Hero from "./Hero";
 import FooterFeature from "./Hero/FooterFeature";
 import NewArrival from "./NewArrivals";
+import GeneralDiagnostics from "./GeneralDiagnostics";
+import SpecializedDiagnostics from "./SpecializedDiagnostics";
+import DiagnosticTesting from "./DiagnosticTesting";
 import PromoBanner from "./PromoBanner";
 import Testimonials from "./Testimonials";
 
@@ -18,11 +21,19 @@ const Home = () => {
       <Suspense>
         <Categories />
       </Suspense>
-      <Suspense>
+{/*      <Suspense>
         <NewArrival />
       </Suspense>
+*/}      <Suspense>
+        <GeneralDiagnostics />
+      </Suspense>
+      <Suspense>
+        <SpecializedDiagnostics />
+      </Suspense>
       <PromoBanner />
-
+      <Suspense>
+        <DiagnosticTesting />
+      </Suspense>
 {/*   <Suspense>
         <BestSeller />
       </Suspense>
