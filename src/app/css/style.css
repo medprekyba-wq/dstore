@@ -1368,3 +1368,55 @@ table.technical-specs tr td:last-child, table.technical-specs tr th:last-child {
   padding-left: 15px;
   margin: 12px 0;
 }
+/* Native storefront carousels: keep responsive Swiper widths without its JS. */
+.native-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.native-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.native-carousel-track > * {
+  flex-shrink: 0;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.native-hero-carousel,
+.native-product-carousel {
+  gap: 30px;
+}
+
+.native-hero-carousel > *,
+.native-product-carousel > * {
+  flex-basis: 100%;
+}
+
+.native-category-carousel > * {
+  flex-basis: 50%;
+}
+
+@media (min-width: 640px) {
+  .native-product-carousel > * { flex-basis: calc((100% - 30px) / 2); }
+}
+
+@media (min-width: 1000px) {
+  .native-category-carousel > * { flex-basis: 25%; }
+}
+
+@media (min-width: 1024px) {
+  .native-product-carousel > * { flex-basis: calc((100% - 60px) / 3); }
+}
+
+@media (min-width: 1200px) {
+  .native-category-carousel > * { flex-basis: calc(100% / 6); }
+}
+
+@media (min-width: 1280px) {
+  .native-product-carousel > * { flex-basis: calc((100% - 90px) / 4); }
+}

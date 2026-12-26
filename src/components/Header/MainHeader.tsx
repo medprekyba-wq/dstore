@@ -4,10 +4,10 @@ import { useCart } from "@/hooks/useCart";
 import { useAppSelector } from "@/redux/store";
 import { HeaderSetting } from "@prisma/client";
 import { useSession } from "next-auth/react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
-import GlobalSearchModal from "../Common/GlobalSearch";
 import DesktopMenu from "./DesktopMenu";
 import {
   CartIcon,
@@ -19,6 +19,16 @@ import {
 } from "./icons";
 import { menuData } from "./menuData";
 import MobileMenu from "./MobileMenu";
+
+// Do not download Algolia and InstantSearch until the search is opened.
+const GlobalSearchModal = dynamic(() => import("../Common/GlobalSearch"), {
+  ssr: false,
+  loading: () => (
+    <div role="status" className="fixed top-20 left-1/2 -translate-x-1/2 z-[1000000] rounded-lg bg-white px-4 py-3 shadow-lg">
+      Loading search…
+    </div>
+  ),
+});
 
 type IProps = {
   headerData?: HeaderSetting | null;
