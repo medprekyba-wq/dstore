@@ -33,6 +33,7 @@ const CheckoutArea = ({ amount }: { amount: number }) => {
   const elements = useElements();
   const router = useRouter();
   const { cartDetails } = useCart();
+  const productIdsKey = JSON.stringify(Object.values(cartDetails ?? {}).map((item) => item.id));
 
   const [errorMessage, setErrorMessage] = useState("");
   const [clientSecret, setClientSecret] = useState("");
@@ -71,6 +72,7 @@ const CheckoutArea = ({ amount }: { amount: number }) => {
           },
           body: JSON.stringify({
             amount: convertToSubcurrency(amount),
+            productIds: JSON.parse(productIdsKey),
           }),
           signal: controller.signal,
         });
@@ -96,9 +98,8 @@ const CheckoutArea = ({ amount }: { amount: number }) => {
         if (!active) return;
 
         console.error("PaymentIntent creation error:", error);
-        setErrorMessage(
-          "Unable to initialize Stripe payment. Please try again."
-        );
+        setErrorMessage(error instanceof Error ? error.message :
+          "Unable to initialize Stripe payment. Please try again.");
       } finally {
         if (active) {
           setPaymentLoading(false);
@@ -116,7 +117,7 @@ const CheckoutArea = ({ amount }: { amount: number }) => {
       active = false;
       controller.abort();
     };
-  }, [amount]);
+  }, [amount, productIdsKey]);
 
   const createOrder = async (
     data: CheckoutInput,
@@ -175,7 +176,7 @@ const CheckoutArea = ({ amount }: { amount: number }) => {
 
     if (!response.ok || !result?.success || !result?.data?.id) {
       // The supplied order route returns 400 before creating an order.
-      if (response.status === 400) {
+      if (response.status === 400 || response.status === 409) {
         orderSubmissionBlockedRef.current = false;
       }
 

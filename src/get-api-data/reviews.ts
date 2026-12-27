@@ -3,9 +3,10 @@ import { cacheTag } from "next/cache";
 
 export const getReviews = async (productSlug: string) => {
   "use cache";
-  cacheTag("reviews");
+  cacheTag("reviews", "products");
   const reviews = await prisma.review.findMany({
     where: {
+      product: { isActive: true },
       AND: [
         {
           productSlug: productSlug,

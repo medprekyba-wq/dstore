@@ -177,6 +177,7 @@ export async function POST(req: NextRequest) {
         const updatedProduct = await tx.product.updateMany({
           where: {
             id: item.id,
+            isActive: true,
             quantity: {
               gte: item.quantity,
             },

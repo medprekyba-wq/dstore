@@ -5,6 +5,7 @@ import { useAppSelector } from "@/redux/store";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
+import { useActiveProductIds } from "@/hooks/useActiveProductIds";
 import { useCart } from "@/hooks/useCart";
 import {
   CheckoutFormProvider,
@@ -24,6 +25,9 @@ const Cart = () => {
     totalPrice,
     clearCart,
   } = useCart();
+
+  const availability = useActiveProductIds(Object.values(cartDetails ?? {}).map(item => String(item.id)));
+  const cartUnavailable = Object.values(cartDetails ?? {}).some(item => !availability.activeIds.has(String(item.id)));
 
   const cartItems = useAppSelector(
     (state) => state.cartReducer.items
@@ -134,6 +138,8 @@ const Cart = () => {
                       <SingleItem
                         key={item.id ?? key}
                         item={item}
+                        active={availability.activeIds.has(String(item.id))}
+                        checking={availability.loading}
                       />
                     ))}
                   </tbody>
@@ -160,7 +166,7 @@ const Cart = () => {
               >
                 <div className="grid grid-cols-1 gap-6 mt-6 lg:grid-cols-12">
                   <Discount />
-                  <OrderSummary />
+                  <OrderSummary unavailable={cartUnavailable} checking={availability.loading} />
                 </div>
               </form>
             </CheckoutFormProvider>

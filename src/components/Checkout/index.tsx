@@ -8,6 +8,7 @@ import { loadStripe } from "@stripe/stripe-js";
 import { useForm } from "react-hook-form";
 import type { CheckoutInput } from "./form";
 import { CheckoutFormProvider } from "./form";
+import { useActiveProductIds } from "@/hooks/useActiveProductIds";
 import { useCart } from "@/hooks/useCart";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -160,6 +161,8 @@ export default function CheckoutMain() {
     cartDetails,
   } = useCart();
 
+  const availability = useActiveProductIds(Object.values(cartDetails ?? {}).map(item => String(item.id)));
+
   const cartIsEmpty =
     !cartDetails ||
     Object.keys(cartDetails).length === 0;
@@ -235,6 +238,19 @@ export default function CheckoutMain() {
         >
           Continue Shopping
         </Link>
+      </div>
+    );
+  }
+
+  if (availability.loading) {
+    return <p className="py-20 text-center">Checking product availability...</p>;
+  }
+
+  if (availability.error || Object.values(cartDetails ?? {}).some(item => !availability.activeIds.has(String(item.id)))) {
+    return (
+      <div className="py-20 text-center">
+        <p role="alert" className="mb-5 text-red">{availability.error ? "Unable to verify product availability. Please try again." : "Your cart contains unavailable products. Please remove them before checkout."}</p>
+        <Link href="/cart" className="text-blue">Return to cart</Link>
       </div>
     );
   }

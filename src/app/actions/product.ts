@@ -295,6 +295,12 @@ export async function createProduct(formData: FormData) {
       10,
     );
 
+    const rawIsActive = formData.get("isActive");
+    if (rawIsActive !== null && rawIsActive !== "true" && rawIsActive !== "false") {
+      return errorResponse(400, "Invalid product active status");
+    }
+    const isActive = rawIsActive === null ? undefined : rawIsActive === "true";
+
     const rawWeight = formData.get("weight");
     const weight = rawWeight === null ? undefined :
       typeof rawWeight === "string" && rawWeight.trim() !== ""
@@ -426,6 +432,7 @@ export async function createProduct(formData: FormData) {
         manufacturer,
         quantity,
         weight: weight ?? 0,
+        isActive: isActive ?? true,
 
         variantGroups: {
           create: variantGroups.map((group) => ({
@@ -751,6 +758,12 @@ export async function updateProduct(
       (formData.get("quantity") as string) || "",
       10,
     );
+
+    const rawIsActive = formData.get("isActive");
+    if (rawIsActive !== null && rawIsActive !== "true" && rawIsActive !== "false") {
+      return errorResponse(400, "Invalid product active status");
+    }
+    const isActive = rawIsActive === null ? undefined : rawIsActive === "true";
 
     const rawWeight = formData.get("weight");
     const weight = rawWeight === null ? undefined :
@@ -1141,6 +1154,7 @@ export async function updateProduct(
             manufacturer,
             quantity,
             ...(weight !== undefined ? { weight } : {}),
+            ...(isActive !== undefined ? { isActive } : {}),
           },
         });
       });

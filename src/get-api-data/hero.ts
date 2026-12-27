@@ -3,10 +3,11 @@ import { cacheTag } from "next/cache";
 
 
 // get hero banners
-export const getHeroBanners = async () => {
+export const getHeroBanners = async (activeOnly = false) => {
   "use cache";
-  cacheTag("heroBanners");
+  cacheTag("heroBanners", "products");
   const heroBanners = await prisma.heroBanner.findMany({
+    ...(activeOnly ? { where: { product: { isActive: true } } } : {}),
     orderBy: { updatedAt: "desc" },
     include: {
       product: {
@@ -33,10 +34,11 @@ export const getHeroBanners = async () => {
 };
 
 // get hero sliders
-export const getHeroSliders = async () => {
+export const getHeroSliders = async (activeOnly = false) => {
   "use cache";
-  cacheTag("heroSliders");
+  cacheTag("heroSliders", "products");
   const heroSliders = await prisma.heroSlider.findMany({
+    ...(activeOnly ? { where: { product: { isActive: true } } } : {}),
     orderBy: { updatedAt: "desc" },
     include: {
       product: {

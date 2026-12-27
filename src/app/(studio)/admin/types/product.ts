@@ -10,6 +10,7 @@ type IProduct = {
   price: number;
   discountedPrice?: number | null;
   quantity: number;
+  isActive?: boolean;
   slug: string;
   updatedAt: string;
   previewImage?: PreviewImage | null;
@@ -84,6 +85,7 @@ type IProductAllField = {
   sku?: string | null;
 
   quantity: number;
+  isActive?: boolean;
 
   weight: number;
 

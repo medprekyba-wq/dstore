@@ -1,3 +1,4 @@
+import { useActiveProductIds } from "@/hooks/useActiveProductIds";
 import { WishlistItem } from "@/types/wishlistItem";
 import SingleItem from "./SingleItem";
 
@@ -6,6 +7,7 @@ export default function WishListTable({
 }: {
   wishlistItems: WishlistItem[];
 }) {
+  const availability = useActiveProductIds(wishlistItems.map((item) => item.id));
   return (
     <div className="overflow-x-auto bg-white border rounded-xl border-gray-3">
       <table className="w-full">
@@ -35,7 +37,7 @@ export default function WishListTable({
         </thead>
         <tbody className="divide-y divide-gray-3">
           {wishlistItems.map((item: any, key: any) => (
-            <SingleItem item={item} key={key} />
+            <SingleItem item={item} key={key} active={availability.activeIds.has(item.id)} checking={availability.loading} />
           ))}
         </tbody>
       </table>

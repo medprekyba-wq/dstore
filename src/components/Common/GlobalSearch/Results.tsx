@@ -1,15 +1,57 @@
-import { useInstantSearch } from "react-instantsearch";
+import { useEffect, useState } from "react";
+import { useInstantSearch, useSearchBox } from "react-instantsearch";
 import SingleProductResult from "./SingleProductResult";
 
 const Results = (props: any) => {
   const { setSearchModalOpen, filterValue } = props;
   const { status, results } = useInstantSearch();
 
-  const hits = results?.hits || [];
-  const isLoading = status === "loading" || status === "stalled";
-  const products = hits.filter((hit: any) => hit.type === "products");
+  const { query } = useSearchBox();
+  const hits = results && results.query === query ? results.hits : [];
+  const productHits = hits.filter((hit: any) => hit.type === "products" || hit.type === "product");
+  const searchKey = JSON.stringify({
+    query: query.slice(0, 200),
+    ids: [...new Set(productHits.flatMap((hit: any) =>
+      typeof hit.id === "string" && hit.id ? [hit.id] : []))].slice(0, 1000),
+  });
+  const [verified, setVerified] = useState<{ key: string; activeIds: string[]; products: any[]; error: boolean } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const check = async () => {
+      try {
+        const response = await fetch("/api/products/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: searchKey,
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Search verification failed");
+        const data = await response.json();
+        if (!Array.isArray(data.activeIds) || !Array.isArray(data.products)) throw new Error("Invalid response");
+        if (!controller.signal.aborted) setVerified({ key: searchKey, activeIds: data.activeIds, products: data.products, error: false });
+      } catch {
+        if (!controller.signal.aborted) setVerified({ key: searchKey, activeIds: [], products: [], error: true });
+      }
+    };
+    void check();
+    return () => controller.abort();
+  }, [searchKey]);
+
+  const current = verified?.key === searchKey ? verified : null;
+  const isLoading = status === "loading" || status === "stalled" || (filterValue !== "blogs" && !current);
+  const validIds = new Set(current?.activeIds ?? []);
+  const found = new Set<string>();
+  const products = [...productHits.filter((hit: any) => validIds.has(hit.id)), ...(current?.products ?? [])]
+    .filter((hit: any) => {
+      if (found.has(hit.id)) return false;
+      found.add(hit.id);
+      return true;
+    });
   const blogs = hits.filter((hit: any) => hit.type === "blogs");
-  const hasResults = hits.length > 0;
+  const hasResults = (filterValue !== "blogs" && products.length > 0) ||
+    (filterValue !== "products" && blogs.length > 0);
 
   if (isLoading) {
     return (
@@ -21,7 +63,11 @@ const Results = (props: any) => {
     );
   }
 
-  if (!hasResults && status === "error") {
+  if (current?.error && filterValue !== "blogs") {
+    return <p role="alert" className="w-full text-center text-red">Unable to verify product availability. Please try again.</p>;
+  }
+
+  if (!hasResults) {
     return (
       <div className="flex flex-col items-center justify-center w-full min-h-[300px] py-10 text-center">
         <div className="mb-4 text-gray-300 px-10">

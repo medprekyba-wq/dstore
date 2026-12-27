@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import CountdownBanner from "./CountdownBanner";
 
 const CountDown = async () => {
-  const countdown = await getCountdowns();
+  const countdown = await getCountdowns(true);
 
   return (
     <div>
-      {countdown && (
+      {countdown.length > 0 && (
         <Suspense>
           <CountdownBanner data={countdown[0]} />
         </Suspense>

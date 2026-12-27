@@ -3,7 +3,7 @@ import { useCart } from "@/hooks/useCart";
 import { formatPrice } from "@/utils/formatePrice";
 import { useCheckoutForm } from "../Checkout/form";
 
-const OrderSummary = () => {
+const OrderSummary = ({ unavailable = false, checking = false }: { unavailable?: boolean; checking?: boolean }) => {
   const { watch } = useCheckoutForm();
   const { cartCount, cartDetails, totalPrice = 0 } = useCart();
   const couponDiscount = ((watch("couponDiscount") || 0) * totalPrice) / 100;
@@ -75,12 +75,14 @@ const OrderSummary = () => {
           </div>
 
           {/* <!-- checkout button --> */}
-          <Link
+          {unavailable ? (
+            <p role="status" className="mt-7.5 text-sm text-red">{checking ? "Checking product availability..." : "Please remove unavailable products before checkout."}</p>
+          ) : <Link
             href="/checkout"
             className="w-full flex justify-center font-medium text-white bg-blue py-3 px-6 rounded-md ease-out duration-200 hover:bg-blue-dark mt-7.5"
           >
             Process to Checkout
-          </Link>
+          </Link>}
         </div>
       </div>
     </div>

@@ -1,19 +1,24 @@
 import { getDiagnosticCollectionData } from "@/get-api-data/product";
 import { diagnosticCollectionSlugs } from "@/lib/diagnostic-collections";
 import { getGlobalFAQs } from "@/lib/faq";
+import { cacheTag } from "next/cache";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prismaDB";
 
 const BASE_URL = "https://www.diagnostore.com";
 
+async function getActiveSitemapProducts() {
+  "use cache";
+  cacheTag("products");
+  return prisma.product.findMany({
+    where: { isActive: true },
+    select: { slug: true, updatedAt: true },
+  });
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories, faqs, diagnosticData] = await Promise.all([
-    prisma.product.findMany({
-      select: {
-        slug: true,
-        updatedAt: true,
-      },
-    }),
+    getActiveSitemapProducts(),
     prisma.category.findMany({
       select: {
         slug: true,

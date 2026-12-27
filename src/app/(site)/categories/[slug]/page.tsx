@@ -323,6 +323,7 @@ async function AsyncCategoryContent({
 
   const products = await prisma.product.findMany({
     where: {
+      isActive: true,
       categoryId: {
         in: categoryIds,
       },

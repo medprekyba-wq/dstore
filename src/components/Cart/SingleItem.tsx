@@ -6,7 +6,7 @@ import cn from "@/utils/cn";
 import { MinusIcon, PlusIcon, TrashIcon } from "@/assets/icons";
 import { formatPrice } from "@/utils/formatePrice";
 
-const SingleItem = ({ item }: any) => {
+const SingleItem = ({ item, active, checking }: any) => {
   const { incrementItem, decrementItem, removeItem } = useCart();
 
   const handleRemoveFromCart = () => {
@@ -14,6 +14,7 @@ const SingleItem = ({ item }: any) => {
   };
 
   const handleIncreaseQuantity = () => {
+    if (!active) return;
     if (item.quantity < item?.availableQuantity) {
       incrementItem(item.id);
     } else {
@@ -41,7 +42,8 @@ const SingleItem = ({ item }: any) => {
           </div>
           <div>
             <h3 className="duration-200 ease-out text-dark hover:text-blue">
-              <Link href={`/products/${item.slug}`}> {item.name} </Link>
+              {active ? <Link href={`/products/${item.slug}`}>{item.name}</Link> : <span>{item.name}</span>}
+              {!active && <p className="text-sm text-red">{checking ? "Checking availability..." : "Unavailable — please remove from cart"}</p>}
             </h3>
           </div>
         </div>
@@ -72,6 +74,7 @@ const SingleItem = ({ item }: any) => {
           </span>
 
           <button
+            disabled={!active}
             onClick={() => handleIncreaseQuantity()}
             aria-label="button for add product"
             className="flex items-center justify-center w-11.5 h-11.5 ease-out duration-200 hover:text-blue"

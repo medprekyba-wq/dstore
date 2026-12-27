@@ -35,7 +35,7 @@ export default function SingleProductResult({
         )}
         <div className="w-full ml-3">
           <h4 className="mb-2 text-base font-semibold duration-300 text-dark sm:text-lg">
-            <Highlight attribute="name" hit={hit} />
+            {hit.liveCatalog ? hit.name : <Highlight attribute="name" hit={hit} />}
           </h4>
 
           {!isProduct ? (

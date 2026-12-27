@@ -1,9 +1,10 @@
+import { getActiveProductIds, parseProductIds } from "@/lib/product-availability";
 import { stripe } from "@/lib/stripe";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
-    const { amount } = await request.json();
+    const { amount, productIds } = await request.json();
 
     // USD amount must be a positive integer in cents.
     if (
@@ -15,6 +16,14 @@ export async function POST(request: NextRequest) {
         { error: "Invalid payment amount" },
         { status: 400 }
       );
+    }
+
+    const ids = parseProductIds(productIds);
+    if (!ids?.length) {
+      return NextResponse.json({ error: "Your cart is empty or invalid" }, { status: 400 });
+    }
+    if ((await getActiveProductIds(ids)).length !== ids.length) {
+      return NextResponse.json({ error: "Your cart contains an unavailable product. Please remove it and try again." }, { status: 409 });
     }
 
     const paymentIntent = await stripe.paymentIntents.create({

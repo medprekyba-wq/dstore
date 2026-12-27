@@ -21,7 +21,9 @@ const Home = () => {
       <Suspense>
         <SpecializedDiagnostics />
       </Suspense>
-      <PromoBanner />
+      <Suspense>
+        <PromoBanner />
+      </Suspense>
       <Suspense>
         <DiagnosticTesting />
       </Suspense>

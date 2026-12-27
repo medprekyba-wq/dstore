@@ -21,10 +21,11 @@ export async function getProductFAQs(
   productId: string
 ) {
   "use cache";
-  cacheTag("faqs");
+  cacheTag("faqs", "products");
   return prisma.faq.findMany({
     where: {
       scope: FaqScope.PRODUCT,
+      product: { isActive: true },
       productId,
       isActive: true,
     },

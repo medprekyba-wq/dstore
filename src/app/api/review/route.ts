@@ -12,6 +12,7 @@ export async function POST(req: NextRequest) {
   try {
     const reviews = await prisma.review.findMany({
       where: {
+        product: { isActive: true },
         AND: [
           {
             productSlug: productSlug,

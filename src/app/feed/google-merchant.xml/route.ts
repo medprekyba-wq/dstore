@@ -19,6 +19,7 @@ export async function GET() {
   await connection();
   try {
     const products = await prisma.product.findMany({
+      where: { isActive: true },
       orderBy: { id: "asc" },
       select: { id: true, title: true, slug: true, shortDescription: true, description: true, price: true, discountedPrice: true, quantity: true, manufacturer: true, category: { select: { title: true } }, productImages: { select: { image: true } }, variantGroups: { orderBy: { position: "asc" }, select: { options: { orderBy: { position: "asc" }, select: { isDefault: true, priceAdjustment: true } } } } },
     });

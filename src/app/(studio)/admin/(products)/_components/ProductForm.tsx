@@ -77,6 +77,7 @@ type ProductData = Omit<
 
 > & {
 
+  isActive?: boolean;
   variantGroups?: VariantGroupInput[];
 
   productImages?: {
@@ -115,6 +116,7 @@ type ProductInput = Omit<
 
 > & {
 
+  isActive: boolean;
   variantGroups: VariantGroupInput[];
 
 };
@@ -208,6 +210,7 @@ export default function ProductAddForm({
       quantity: product?.quantity || 0,
 
       weight: product?.weight ?? 0,
+      isActive: product?.isActive ?? true,
 
       body: product?.body || "",
 
@@ -981,6 +984,7 @@ export default function ProductAddForm({
       );
 
       formData.append("weight", String(data.weight));
+      formData.append("isActive", String(data.isActive));
 
       formData.append(
 
@@ -1497,6 +1501,7 @@ export default function ProductAddForm({
       weight:
 
         product.weight ?? 0,
+      isActive: product.isActive ?? true,
 
       body:
 
@@ -2237,6 +2242,16 @@ export default function ProductAddForm({
           </div>
 
           {/* ============================================ */}
+
+          {/* PRODUCT STATUS */}
+          <label className="flex items-center gap-2 text-sm text-gray-6 cursor-pointer">
+            <input
+              type="checkbox"
+              {...register("isActive")}
+              className="w-4 h-4 rounded border-gray-4 accent-blue-600 focus:ring-0 focus:ring-transparent"
+            />
+            <span>Active (visible in store)</span>
+          </label>
 
           {/* OFFERS / TAGS */}
 

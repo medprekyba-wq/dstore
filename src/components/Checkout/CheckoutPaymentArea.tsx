@@ -68,7 +68,10 @@ const CheckoutPaymentArea = ({ amount }: { amount: number }) => {
     const response = await fetch("/api/create-payment-intent", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: convertToSubcurrency(amount) }),
+      body: JSON.stringify({
+        amount: convertToSubcurrency(amount),
+        productIds: Object.values(cartDetails ?? {}).map((item) => item.id),
+      }),
     });
     const result = await response.json();
     if (

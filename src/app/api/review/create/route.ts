@@ -8,6 +8,12 @@ export async function POST(req: NextRequest) {
   const { name, email, comment, ratings, productSlug } = body;
 
   try {
+    const product = await prisma.product.findUnique({
+      where: { slug: productSlug, isActive: true },
+      select: { id: true },
+    });
+    if (!product) return sendErrorResponse(404, "Product not found");
+
     // Check if the user has already reviewed this product
     const existingReview = await prisma.review.findFirst({
       where: {

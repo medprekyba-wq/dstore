@@ -138,6 +138,7 @@ export const getNewArrivalsProduct = async () => {
   cacheTag("products");
 
   const products = await prisma.product.findMany({
+    where: { isActive: true },
     orderBy: {
       updatedAt: "desc",
     },
@@ -158,6 +159,7 @@ export const getBestSellingProducts = async () => {
   cacheTag("products");
 
   const products = await prisma.product.findMany({
+    where: { isActive: true },
     select: productListSelect,
     orderBy: {
       reviews: {
@@ -180,6 +182,7 @@ export const getLatestProducts = async () => {
   cacheTag("products");
 
   const products = await prisma.product.findMany({
+    where: { isActive: true },
     select: productListSelect,
     orderBy: [
       {
@@ -213,6 +216,7 @@ export const getAllProducts = async (
   cacheTag("products");
 
   const products = await prisma.product.findMany({
+    where: { isActive: true },
     orderBy,
     select: {
       ...productListSelect,
@@ -233,6 +237,16 @@ export const getAllProducts = async (
 // GET PRODUCT BY SLUG
 // ======================================================
 
+export const getActiveProductSlugs = async (slugs: string[]) => {
+  "use cache";
+  cacheTag("products");
+  const products = await prisma.product.findMany({
+    where: { slug: { in: slugs }, isActive: true },
+    select: { slug: true },
+  });
+  return products.map(({ slug }) => slug);
+};
+
 export const getProductBySlug = async (
   slug: string
 ) => {
@@ -243,6 +257,7 @@ export const getProductBySlug = async (
   const product = await prisma.product.findUnique({
     where: {
       slug,
+      isActive: true,
     },
     select: {
       id: true,
@@ -469,6 +484,7 @@ export const getRelatedProducts = async (
         not: currentProductId,
       },
       OR: relatedConditions,
+      isActive: true,
     },
 
     orderBy: {
@@ -579,7 +595,7 @@ export const getDiagnosticCollectionData = async (collection: DiagnosticCollecti
 
   // Sort across the entire collection before applying the eight-product limit.
   const products = await prisma.product.findMany({
-    where: { categoryId: { in: categoryIds } },
+    where: { categoryId: { in: categoryIds }, isActive: true },
     orderBy: [{ weight: "asc" }, { id: "asc" }],
     select: productListSelect,
     take: productLimit,
@@ -689,7 +705,7 @@ export const getShopData = async (params: {
   // PRODUCT WHERE CLAUSE
   // ====================================================
 
-  const whereClause: Prisma.ProductWhereInput = {};
+  const whereClause: Prisma.ProductWhereInput = { isActive: true };
 
   if (categoryIds.length > 0) {
     whereClause.categoryId = {
@@ -825,15 +841,17 @@ export const getShopData = async (params: {
       select: productListSelect,
     }),
 
-    prisma.product.count(),
+    prisma.product.count({ where: { isActive: true } }),
 
     prisma.product.aggregate({
+      where: { isActive: true },
       _max: {
         price: true,
       },
     }),
 
     prisma.product.groupBy({
+      where: { isActive: true },
       by: ["categoryId"],
       _count: {
         id: true,
