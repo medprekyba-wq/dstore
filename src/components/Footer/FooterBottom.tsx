@@ -5,8 +5,8 @@ const paymentsData = [
     id: 1,
     image: "/images/payment/payment-01.svg",
     alt: "visa card",
-    width: 66,
-    height: 22,
+    width: 53,
+    height: 18,
   },
   {
     id: 2,
@@ -19,22 +19,22 @@ const paymentsData = [
     id: 3,
     image: "/images/payment/payment-03.svg",
     alt: "master card",
-    width: 33,
-    height: 24,
+    width: 29,
+    height: 21,
   },
   {
     id: 4,
     image: "/images/payment/payment-04.svg",
     alt: "apple pay",
-    width: 52.94,
-    height: 22,
+    width: 45,
+    height: 20,
   },
   {
     id: 5,
     image: "/images/payment/payment-05.svg",
     alt: "google pay",
-    width: 56,
-    height: 22,
+    width: 48,
+    height: 20,
   },
 ];
 
@@ -60,13 +60,13 @@ export default async function FooterBottom() {
             <div className="flex flex-wrap items-center gap-5">
               {paymentsData.map((payment) => (
                 <Image
-                  className="h-5"
+                  className="shrink-0"
                   key={payment?.id}
                   src={payment.image}
                   alt={payment.alt}
                   width={payment.width}
                   height={payment.height}
-                  style={{width:"auto",height:"auto"}}
+                  style={{ width: payment.width, height: payment.height }}
                 />
               ))}
             </div>

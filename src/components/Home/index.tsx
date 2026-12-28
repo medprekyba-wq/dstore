@@ -8,7 +8,7 @@ import PromoBanner from "./PromoBanner";
 
 const Home = () => {
   return (
-    <main>
+    <main className="min-h-screen">
       <Suspense>
         <Hero />
       </Suspense>
