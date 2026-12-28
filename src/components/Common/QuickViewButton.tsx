@@ -8,6 +8,7 @@ const QuickViewButton = ({ onClick }: { onClick: () => void }) => {
     <Tooltip content="Quick View" placement="top">
       <button
         onClick={onClick}
+        aria-label="Quick view"
         className="flex items-center justify-center h-[38px] w-[38px] rounded-lg border border-gray-200 bg-white text-dark hover:text-blue transition"
       >
         <EyeIcon />

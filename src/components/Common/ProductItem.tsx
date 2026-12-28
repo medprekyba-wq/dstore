@@ -327,6 +327,7 @@ const ProductItem = ({
           >
             <button
               type="button"
+              aria-label={`Quick view: ${item.title || "product"}`}
               className="border border-gray-3 h-[38px] w-[38px] rounded-lg flex items-center justify-center text-dark bg-white hover:text-blue"
               onClick={() => {
                 openModal();
