@@ -11,6 +11,10 @@ import { getSiteName } from "@/get-api-data/seo-setting";
 import { prisma } from "@/lib/prismaDB";
 import { Prisma } from "@prisma/client";
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
+
+// Build-only fallback for an empty dataset with Cache Components.
+const EMPTY_CATEGORY_SLUG = "__diagnostore-empty-category__";
 
 // ======================================================
 // TYPES
@@ -70,10 +74,10 @@ function collectCategoryAndDescendantIds(
 
 export async function generateStaticParams() {
   const categories = await getCategories();
-
-  return categories.map((category) => ({
-    slug: category.slug,
-  }));
+  const params = categories
+    .filter((category) => Boolean(category.slug))
+    .map((category) => ({ slug: category.slug }));
+  return params.length > 0 ? params : [{ slug: EMPTY_CATEGORY_SLUG }];
 }
 
 // ======================================================
@@ -84,6 +88,7 @@ export async function generateMetadata({
   params,
 }: Params): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === EMPTY_CATEGORY_SLUG) notFound();
   const decodedSlug = decodeURIComponent(slug);
 
   const categoryData =
@@ -209,6 +214,7 @@ async function AsyncCategoryContent({
   searchParamsPromise: Params["searchParams"];
 }) {
   const { slug } = await paramsPromise;
+  if (slug === EMPTY_CATEGORY_SLUG) notFound();
   const decodedSlug = decodeURIComponent(slug);
 
   const { date, sort } = await searchParamsPromise;

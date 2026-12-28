@@ -24,7 +24,13 @@ export function PasswordChange() {
     formState: { errors },
     handleSubmit,
     control,
-  } = useForm<Input>();
+  } = useForm<Input>({
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+  });
 
   const [isLoading, setIsLoading] = useState(false);
 

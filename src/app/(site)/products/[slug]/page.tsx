@@ -17,6 +17,9 @@ import {
 import { getSiteName } from "@/get-api-data/seo-setting";
 import type { IProductByDetails } from "@/types/product";
 
+// Build-only fallback for an empty dataset with Cache Components.
+const EMPTY_PRODUCT_SLUG = "__diagnostore-empty-product__";
+
 // ======================================================
 // CONFIGURATION
 // ======================================================
@@ -58,12 +61,10 @@ function toPlainText(value: string): string {
 
 export async function generateStaticParams() {
   const products = await getAllProducts();
-
-  return products
+  const params = products
     .filter((product) => Boolean(product.slug))
-    .map((product) => ({
-      slug: product.slug,
-    }));
+    .map((product) => ({ slug: product.slug }));
+  return params.length > 0 ? params : [{ slug: EMPTY_PRODUCT_SLUG }];
 }
 
 // ======================================================
@@ -74,6 +75,7 @@ export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === EMPTY_PRODUCT_SLUG) notFound();
 
   const product = await getProductBySlug(slug);
   const siteName = (await getSiteName()) ?? "DiagnoStore.com";
@@ -164,6 +166,7 @@ export async function generateMetadata({
 
 export default async function ProductDetails({ params }: Props) {
   const { slug } = await params;
+  if (slug === EMPTY_PRODUCT_SLUG) notFound();
 
   const product = await getProductBySlug(slug);
 

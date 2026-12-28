@@ -7,21 +7,22 @@ import Breadcrumb from '@/components/Common/Breadcrumb';
 export const generateMetadata = async (): Promise<Metadata> => {
     const site_name = await getSiteName();
     const blogs = await getBlogs();
-    const blogData = await getSingleBlog(blogs[1].slug);
+    const slug = blogs[1]?.slug;
+    const blogData = slug ? await getSingleBlog(slug) : null;
     return {
         title: `${blogData?.title || "Blog Details With Sidebar"} | ${site_name}`,
         description: blogData?.metadata || `This is Blog Details With Sidebar Page for ${site_name}`,
-        alternates: {
-            canonical: `${process.env.SITE_URL}/blog/${blogData?.slug}`,
-        },
+        ...(blogData?.slug
+            ? { alternates: { canonical: `${process.env.SITE_URL}/blog/${blogData.slug}` } }
+            : { robots: { index: false, follow: true } }),
     };
 };
 
 const BlogDetailsWithSidebarPage = async () => {
   const blogs = await getBlogs();
-  const slug = blogs[1].slug;
+  const slug = blogs[1]?.slug;
 
-  const blogData = await getSingleBlog(slug);
+  const blogData = slug ? await getSingleBlog(slug) : null;
 
   return (
     <main>

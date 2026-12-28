@@ -5,7 +5,6 @@ import {
   DashboardIcon,
   HomeIcon,
   LogOutIcon,
-  StarOutlineIcon,
   UserIcon,
 } from "@/components/MyAccount/icons";
 import { signOut, useSession } from "next-auth/react";
@@ -47,11 +46,6 @@ export default function Sidebar() {
             <Link href="/my-account/orders">
               <BasketIcon />
               Orders
-            </Link>
-
-            <Link href="/my-account/my-reviews">
-              <StarOutlineIcon />
-              My Review
             </Link>
 
             <Link href="/my-account/addresses">

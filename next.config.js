@@ -62,16 +62,6 @@ const nextConfig = {
           destination: "/shop",
           permanent: true,
         },
-        {
-          source: "/blog/categories",
-          destination: "/blog",
-          permanent: true,
-        },
-        {
-          source: "/blog/tags",
-          destination: "/blog",
-          permanent: true,
-        },
         ...products
           .filter(({ slug }) => !reservedSlugs.has(slug))
           .map(({ slug }) => ({
