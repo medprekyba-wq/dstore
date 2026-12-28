@@ -42,6 +42,7 @@ export default function LargePromoBanner({
         className="bottom-0 mx-auto lg:absolute right-4 xl:right-26 -z-1"
         width={420}
         height={369}
+        sizes="(max-width: 483px) calc(100vw - 64px), 420px"
       />
     </div>
   );
