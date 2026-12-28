@@ -85,6 +85,7 @@ const HeroCarousal = ({ sliders }: { sliders: any }) => {
                 width={400}
                 height={400}
                 loading={key === 0 ? "eager" : "lazy"}
+                fetchPriority={key === 0 ? "high" : undefined}
                 style={{ width: "auto", height: "auto" }}
               />
             </div>
