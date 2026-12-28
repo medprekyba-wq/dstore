@@ -20,7 +20,7 @@ export default function HeroBannerItem({ bannerItem }: { bannerItem: any }) {
             </p>
           </div>
           <div className="pb-6">
-            <p className="font-medium text-dark-4 text-xs mb-1.5 uppercase">
+            <p className="font-medium text-dark-3 text-xs mb-1.5 uppercase">
               limited time offer
             </p>
             <span className="flex items-center gap-2.5">
@@ -32,7 +32,7 @@ export default function HeroBannerItem({ bannerItem }: { bannerItem: any }) {
                 )}
               </span>
               {bannerItem?.product?.discountedPrice && (
-                <span className="text-2xl font-medium line-through text-dark-4">
+                <span className="text-2xl font-medium line-through text-dark-3">
                   {formatPrice(bannerItem?.product?.price)}
                 </span>
               )}

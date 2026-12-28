@@ -330,7 +330,7 @@ const SingleItem = ({
             {item.discountedPrice != null &&
               item.discountedPrice <
                 item.price && (
-                <span className="line-through text-dark-4">
+                <span className="line-through text-dark-3">
                   {formatPrice(
                     originalPriceWithAdjustment
                   )}

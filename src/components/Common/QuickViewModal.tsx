@@ -682,7 +682,7 @@ const QuickViewModal = () => {
                         product.discountedPrice <
                           product.price ? (
                           <>
-                            <span className="text-lg font-medium text-dark-4 line-through xl:text-2xl">
+                            <span className="text-lg font-medium text-dark-3 line-through xl:text-2xl">
                               {formatPrice(
                                 originalPriceWithAdjustments
                               )}

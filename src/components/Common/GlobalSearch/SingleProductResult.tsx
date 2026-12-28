@@ -47,7 +47,7 @@ export default function SingleProductResult({
               {formatPrice(hit.discountedPrice ?? hit.price)}
             </span>
             {hit.discountedPrice !== null && (
-              <span className="line-through text-dark-4">
+              <span className="line-through text-dark-3">
                 {formatPrice(hit.price)}
               </span>
             )}

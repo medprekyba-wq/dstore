@@ -650,7 +650,7 @@ const SingleListItem = ({
 
                   item.price && (
 
-                  <span className="line-through text-dark-4">
+                  <span className="line-through text-dark-3">
 
                     {formatPrice(
 

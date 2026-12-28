@@ -385,7 +385,7 @@ const ProductItem = ({
       <span className="flex items-center gap-2 text-base font-medium">
         {item.discountedPrice != null &&
           item.discountedPrice > 0 && (
-            <span className="line-through text-dark-4">
+            <span className="line-through text-dark-3">
               {formatPrice(
                 item.price +
                   totalPriceAdjustment
