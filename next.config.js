@@ -86,6 +86,8 @@ const nextConfig = {
   },
 
   experimental: {
+    // Local production-build A/B test; disabled unless explicitly enabled.
+    ...(process.env.DIAGNOSTORE_INLINE_CSS === "1" ? { inlineCss: true } : {}),
     serverActions: {
       bodySizeLimit: "3mb",
     },

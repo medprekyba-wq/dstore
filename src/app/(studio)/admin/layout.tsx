@@ -7,6 +7,7 @@ import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "react-hot-toast";
 import DashboardWrapper from "./_components/DashboardWrapper";
 import Providers from "./Providers";
+import "../../css/admin-editors.css";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const site_name = await getSiteName();
