@@ -1,6 +1,10 @@
 import BlogDetails from "@/components/BlogDetails";
 import { getBlogs, getSingleBlog } from "@/get-api-data/blog";
 import { getSiteName } from "@/get-api-data/seo-setting";
+import { notFound } from "next/navigation";
+
+// Only used for build-time validation when the blog has no posts yet.
+const EMPTY_BLOG_SLUG = "__diagnostore-empty-blog__";
 
 type Params = {
   params: Promise<{
@@ -10,6 +14,9 @@ type Params = {
 
 export async function generateStaticParams() {
   const posts = await getBlogs();
+  if (posts.length === 0) {
+    return [{ slug: EMPTY_BLOG_SLUG }];
+  }
   return posts.map((post) => ({
     slug: post.slug,
   }));
@@ -17,6 +24,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params) {
   const { slug } = await params;
+  if (slug === EMPTY_BLOG_SLUG) notFound();
   const post = await getSingleBlog(slug);
   const siteURL = process.env.SITE_URL;
   const site_name = await getSiteName();
@@ -82,6 +90,7 @@ export async function generateMetadata({ params }: Params) {
 
 const BlogDetailsPage = async ({ params }: Params) => {
   const { slug } = await params;
+  if (slug === EMPTY_BLOG_SLUG) notFound();
   const post = await getSingleBlog(slug);
 
   return (

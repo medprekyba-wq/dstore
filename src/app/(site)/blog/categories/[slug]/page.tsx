@@ -4,6 +4,10 @@ import { getPostCategories, getPostsByCategory } from "@/get-api-data/blog";
 import { getSiteName } from "@/get-api-data/seo-setting";
 import { Blog } from "@/types/blogItem";
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
+
+// Build-only fallback for an empty dataset with Cache Components.
+const EMPTY_BLOG_CATEGORY_SLUG = "__diagnostore-empty-blog-category__";
 
 type PageProps = {
   params: Promise<{
@@ -13,6 +17,7 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
+  if (slug === EMPTY_BLOG_CATEGORY_SLUG) notFound();
   const site_name = await getSiteName();
   const siteURL = process.env.SITE_URL;
   return {
@@ -27,9 +32,10 @@ export async function generateMetadata({ params }: PageProps) {
 
 export async function generateStaticParams() {
   const categories = await getPostCategories();
-  return categories.map((category) => ({
-    slug: category?.slug,
-  }));
+  const params = categories
+    .filter((category) => Boolean(category.slug))
+    .map((category) => ({ slug: category.slug }));
+  return params.length > 0 ? params : [{ slug: EMPTY_BLOG_CATEGORY_SLUG }];
 }
 
 const BlogCategoriesPage = ({ params }: PageProps) => {
@@ -46,6 +52,7 @@ async function AsyncBlogCategoriesContent({
   paramsPromise: PageProps["params"];
 }) {
   const { slug } = await paramsPromise;
+  if (slug === EMPTY_BLOG_CATEGORY_SLUG) notFound();
   const blogData: Blog[] = await getPostsByCategory(slug);
 
   return (

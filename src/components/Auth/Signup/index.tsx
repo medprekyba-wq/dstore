@@ -3,34 +3,48 @@ import { GitHubIcon, GoogleIcon } from "@/assets/icons/social";
 import Loader from "@/components/Common/Loader";
 import cn from "@/utils/cn";
 import axios, { AxiosError } from "axios";
-import { signIn, useSession } from "next-auth/react";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
+import { requestSignupToken } from "./turnstile";
 
 type Input = {
   name: string;
   email: string;
   password: string;
   confirmPassword: string;
+  website_url: string;
 };
 
 const Signup = () => {
-  const { register, formState, ...form } = useForm<Input>();
+  const { register, formState, ...form } = useForm<Input>({ defaultValues: { website_url: "" } });
   const [isLoading, setIsLoading] = useState(false);
 
   const router = useRouter();
-  const session = useSession();
+  const widgetContainer = useRef<HTMLDivElement>(null);
+  const submitting = useRef(false);
 
   const registerUser = async ({ confirmPassword, ...data }: Input) => {
+    if (submitting.current) return;
+    submitting.current = true;
     setIsLoading(true);
 
     try {
-      // Register user
-      const res = await axios.post("/api/register", data);
-      console.log(res, "res");
+      if (!widgetContainer.current) throw new Error("Registration verification unavailable.");
+      const container = widgetContainer.current;
+      const turnstileToken = await requestSignupToken(container);
+      if (!container.isConnected) return;
+
+      // Preserve the existing registration and automatic login flow.
+      const email = data.email.trim().toLowerCase();
+      const res = await axios.post("/api/register", {
+        ...data,
+        email,
+        turnstileToken,
+      });
 
       if (res.status !== 200) {
         throw new Error(res.data?.message || "Registration failed");
@@ -38,7 +52,7 @@ const Signup = () => {
 
       // Automatically sign in the user after registration
       const signInRes = await signIn("credentials", {
-        email: data.email,
+        email,
         password: data.password,
         redirect: false,
       });
@@ -67,6 +81,7 @@ const Signup = () => {
 
       toast.error(errorMessage);
     } finally {
+      submitting.current = false;
       setIsLoading(false);
     }
   };
@@ -110,6 +125,14 @@ const Signup = () => {
 
             <div className="mt-5.5">
               <form onSubmit={form.handleSubmit(registerUser)}>
+                <div hidden aria-hidden="true">
+                  <input
+                    type="text"
+                    {...register("website_url")}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
                 <div className="mb-5">
                   <label
                     htmlFor="name"
@@ -214,6 +237,7 @@ const Signup = () => {
                   )}
                 </div>
 
+                <div ref={widgetContainer} />
                 <button
                   type="submit"
                   className={cn(
