@@ -320,7 +320,7 @@ const ProductItem = ({
             ACTION BUTTONS
         ================================================= */}
 
-        <div className="absolute left-0 bottom-0 translate-y-full w-full flex items-center justify-center gap-2.5 pb-5 ease-linear duration-200 group-hover:translate-y-0">
+        <div className="absolute left-0 bottom-0 w-full flex items-center justify-center gap-2.5 pb-5 ease-linear duration-200 [@media(hover:hover)]:invisible [@media(hover:hover)]:translate-y-full group-hover:visible group-hover:translate-y-0 group-focus-within:visible group-focus-within:translate-y-0">
           <Tooltip
             content="Quick View"
             placement="top"
@@ -370,9 +370,10 @@ const ProductItem = ({
           PRODUCT TITLE
       ================================================= */}
 
-      <h3 className="font-semibold text-dark ease-out text-base duration-200 hover:text-blue mb-1.5 line-clamp-1">
+      <h3 className="font-semibold text-dark ease-out text-base duration-200 hover:text-blue mb-1.5">
         <Link
           href={productUrl}
+          className="min-h-6 leading-6 line-clamp-1"
         >
           {item.title}
         </Link>
