@@ -4,7 +4,6 @@ import { Blog } from "@/types/blogItem";
 import Categories from "../Blog/Categories";
 import LatestPosts from "../Blog/LatestPosts";
 import LatestProducts from "../Blog/LatestProducts";
-import SearchForm from "../Blog/SearchForm";
 import SocialShare from "../Blog/SocialShare";
 import Tags from "../Blog/Tags";
 
@@ -77,7 +76,6 @@ const BlogDetailsWithSidebar = ({ blogData }: { blogData: Blog }) => {
             {/* <!-- blog sidebar --> */}
             <div className="w-full space-y-6 xl:col-span-4">
               {/* <!-- search box --> */}
-              <SearchForm />
 
               {/* <!-- Recent Posts box --> */}
               <LatestPosts />

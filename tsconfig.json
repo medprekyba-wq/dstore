@@ -34,11 +34,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "tailwind.config.js",
-    "reindex.js",
-    "scripts/reindex.ts",
-    "scripts/reindex.ts",
     "scripts/import-demo-data.js",
-    "src/algolia/reindex.js",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [

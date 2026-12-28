@@ -2,7 +2,6 @@ import Tags from "../Blog/Tags";
 import Breadcrumb from "../Common/Breadcrumb";
 import { getBlogs } from "@/get-api-data/blog";
 import BlogGridItems from "./BlogGridItems";
-import SearchForm from "../Blog/SearchForm";
 import LatestPosts from "../Blog/LatestPosts";
 import LatestProducts from "../Blog/LatestProducts";
 import Categories from "../Blog/Categories";
@@ -20,7 +19,6 @@ const BlogGridWithSidebar = async () => {
             {/* blog sidebar */}
             <div className="w-full space-y-6 xl:col-span-4">
               {/* search box */}
-              <SearchForm />
 
               {/* Recent Posts box */}
               <LatestPosts />

@@ -52,7 +52,7 @@ DATABASE_URL=YOUR_DB_CONNECT_URL
 
 3.[Stripe Integration](https://CozyCommerce.com/docs/stripe)
 
-4.[Algolia Integration](https://CozyCommerce.com/docs/algolia)
+4. Product search uses Prisma and PostgreSQL. No separate search service is required.
 
 ---
 

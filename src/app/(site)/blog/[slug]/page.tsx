@@ -1,4 +1,3 @@
-import { structuredAlgoliaHtmlData } from "@/algolia/crawlIndex";
 import BlogDetails from "@/components/BlogDetails";
 import { getBlogs, getSingleBlog } from "@/get-api-data/blog";
 import { getSiteName } from "@/get-api-data/seo-setting";
@@ -84,15 +83,6 @@ export async function generateMetadata({ params }: Params) {
 const BlogDetailsPage = async ({ params }: Params) => {
   const { slug } = await params;
   const post = await getSingleBlog(slug);
-
-  await structuredAlgoliaHtmlData({
-    type: "blogs",
-    title: post?.title || "",
-    htmlString: post?.metadata || "",
-    pageUrl: `${process.env.SITE_URL}/blog/${post?.slug}`,
-    imageURL: post?.mainImage as string,
-    updatedAt: post?.updatedAt?.toISOString(),
-  });
 
   return (
     <main>

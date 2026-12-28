@@ -4,7 +4,6 @@ import { getProductFAQs } from "@/lib/faq";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { structuredAlgoliaHtmlData } from "@/algolia/crawlIndex";
 import Breadcrumb from "@/components/Common/Breadcrumb";
 import ShopDetails from "@/components/ShopDetails";
 import RecentlyViewedItems from "@/components/ShopDetails/RecentlyViewd";
@@ -187,13 +186,6 @@ export default async function ProductDetails({ params }: Props) {
   // PRODUCT IMAGES
   // ====================================================
 
-  const mainImage = product.productImages?.[0]?.image ?? "";
-
-  const thumbnails =
-    product.productImages?.map((image) => ({
-      image: image.image,
-    })) ?? [];
-
   const imageUrls = Array.from(
     new Set(
       (product.productImages ?? [])
@@ -223,37 +215,7 @@ export default async function ProductDetails({ params }: Props) {
       })),
     })) ?? [];
 
-  // ====================================================
-  // ALGOLIA INDEXING
-  // ====================================================
-
   const productUrl = `${SITE_URL}/products/${product.slug}`;
-
-  await structuredAlgoliaHtmlData({
-    type: "products",
-    title: product.title,
-    htmlString: product.shortDescription ?? "",
-    pageUrl: productUrl,
-    imageURL: mainImage,
-    price: Number(product.price),
-
-    discountedPrice:
-      product.discountedPrice != null
-        ? Number(product.discountedPrice)
-        : null,
-
-    category: product.category?.title ?? "",
-    id: product.id,
-    thumbnails,
-
-    previewImage: mainImage
-      ? {
-          image: mainImage,
-        }
-      : null,
-
-    variantGroups,
-  });
 
   // ====================================================
   // GOOGLE PRODUCT STRUCTURED DATA

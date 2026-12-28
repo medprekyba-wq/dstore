@@ -1,90 +1,109 @@
+"use client";
+
 import { XIcon } from "@/assets/icons";
-import algoliasearch from "algoliasearch";
 import { useEffect, useRef, useState } from "react";
-import { InstantSearch } from "react-instantsearch";
 import Results from "./Results";
-import SearchFilter from "./SearchFilter";
 import CustomSearchBox from "./CustomSearch";
 
-const algoliaAppId = process.env.NEXT_PUBLIC_ALGOLIA_PROJECT_ID as string;
-const algoliaSearchApiKey = process.env
-  .NEXT_PUBLIC_ALGOLIA_WRITE_API_KEY as string;
-const algoliaIndexName = process.env.NEXT_PUBLIC_ALGOLIA_INDEX as string;
+interface GlobalSearchModalProps {
+  searchModalOpen: boolean;
+  setSearchModalOpen: (open: boolean) => void;
+}
 
-const algoliaClient = algoliasearch(algoliaAppId, algoliaSearchApiKey);
+const SearchContent = ({ setSearchModalOpen }: Pick<GlobalSearchModalProps, "setSearchModalOpen">) => {
+  const [search, setSearch] = useState({ value: "", revision: 0, immediate: true });
 
-const GlobalSearchModal = (props: any) => {
-  const { searchModalOpen, setSearchModalOpen, currentFilter } = props;
-  const [filterValue, setFilterValue] = useState(currentFilter || "all");
+  const handleChange = (value: string) => {
+    setSearch((previous) => ({
+      value,
+      revision: previous.revision + 1,
+      immediate: !value.trim(),
+    }));
+  };
 
-  // handle ClickOutside
+  const handleSubmit = () => {
+    setSearch((previous) => ({
+      ...previous,
+      revision: previous.revision + 1,
+      immediate: true,
+    }));
+  };
+
+  return (
+    <>
+      <CustomSearchBox
+        value={search.value}
+        onChange={handleChange}
+        onSubmit={handleSubmit}
+        placeholder="Search products..."
+        className="p-10 pb-7 border-b border-gray-3"
+        inputClassName="flex h-[56px] w-full items-center rounded-lg border border-gray-3 pl-12 pr-14 outline-hidden duration-300 focus:border-primary"
+        iconClassName="absolute left-0 top-0 w-[56px] h-[56px] flex items-center justify-center p-5"
+      />
+      <div className="bg-white p-10 pt-7.5">
+        <div className="flex flex-wrap -mx-4">
+          {/* Remount on each query so stale results cannot return after clearing. */}
+          <Results
+            key={search.revision}
+            query={search.value.trim()}
+            delay={search.immediate ? 0 : 300}
+            setSearchModalOpen={setSearchModalOpen}
+          />
+        </div>
+      </div>
+    </>
+  );
+};
+
+const GlobalSearchModal = ({ searchModalOpen, setSearchModalOpen }: GlobalSearchModalProps) => {
   const ref = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    if (!searchModalOpen) return;
+
     function handleClickOutside(event: MouseEvent) {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setSearchModalOpen(false);
       }
     }
-    // Bind the event listener
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setSearchModalOpen(false);
+    }
+
     document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
     return () => {
-      // Unbind the event listener on clean up
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
     };
-  }, [setSearchModalOpen]);
+  }, [searchModalOpen, setSearchModalOpen]);
 
-  return (
-    <>
-      {searchModalOpen ? (
-        <div
-          className={`backdrop-filter-sm visible fixed left-0 top-0 z-99999 flex min-h-screen w-full justify-center bg-[#000]/40 px-4 py-8 sm:px-8`}
+  return searchModalOpen ? (
+    <div
+      className="backdrop-filter-sm visible fixed left-0 top-0 z-99999 flex min-h-screen w-full justify-center bg-[#000]/40 px-4 py-8 sm:px-8"
+    >
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Product search"
+        className="relative w-full max-w-4xl transition-all transform scale-100 bg-white shadow-7 rounded-3xl"
+      >
+        <button
+          type="button"
+          onClick={() => setSearchModalOpen(false)}
+          aria-label="Close search"
+          className="text-body absolute -right-5 -top-5 z-9999 flex h-11.5 w-11.5 items-center border-gray-3 justify-center rounded-full border-2 border-stroke bg-white hover:text-dark"
         >
-          <div
-            ref={ref}
-            className="relative w-full max-w-4xl transition-all transform scale-100 bg-white shadow-7 rounded-3xl"
-          >
-            <button
-              onClick={() => setSearchModalOpen(false)}
-              className="text-body absolute -right-5 -top-5 z-9999 flex h-11.5 w-11.5 items-center border-gray-3 justify-center rounded-full border-2 border-stroke bg-white hover:text-dark"
-            >
-              <XIcon width={24} height={24} />
-            </button>
+          <XIcon width={24} height={24} />
+        </button>
 
-            <div className="h-auto max-h-[calc(100vh-70px)] overflow-y-auto rounded-b-[15px]">
-              <InstantSearch
-                insights={false}
-                searchClient={algoliaClient}
-                indexName={algoliaIndexName}
-              >
-                <CustomSearchBox
-                  placeholder="Type anything to search..."
-                  className="p-10 pb-7"
-                  inputClassName="flex h-[56px] w-full items-center rounded-lg border border-gray-3 pl-12 pr-6 outline-hidden duration-300 focus:border-primary"
-                  iconClassName="absolute left-0 top-0 w-[56px] h-[56px] flex items-center justify-center p-5"
-                />
-
-                <SearchFilter
-                  filterValue={filterValue}
-                  setFilterValue={setFilterValue}
-                />
-
-                <div className="bg-white p-10 pt-7.5">
-                  {/* <EmptyState /> */}
-                  <div className="flex flex-wrap -mx-4">
-                    <Results
-                      {...props}
-                      filterValue={filterValue}
-                      setFilterValue={setFilterValue}
-                    />
-                  </div>
-                </div>
-              </InstantSearch>
-            </div>
-          </div>
+        <div className="h-auto max-h-[calc(100vh-70px)] overflow-y-auto rounded-b-[15px]">
+          <SearchContent setSearchModalOpen={setSearchModalOpen} />
         </div>
-      ) : null}
-    </>
-  );
+      </div>
+    </div>
+  ) : null;
 };
 
 export default GlobalSearchModal;

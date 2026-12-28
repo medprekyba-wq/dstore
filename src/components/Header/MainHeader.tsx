@@ -20,7 +20,7 @@ import {
 import { menuData } from "./menuData";
 import MobileMenu from "./MobileMenu";
 
-// Do not download Algolia and InstantSearch until the search is opened.
+// Load the search modal only when it is opened.
 const GlobalSearchModal = dynamic(() => import("../Common/GlobalSearch"), {
   ssr: false,
   loading: () => (
