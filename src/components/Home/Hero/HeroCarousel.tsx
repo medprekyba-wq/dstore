@@ -84,8 +84,9 @@ const HeroCarousal = ({ sliders }: { sliders: any }) => {
                 alt={slider?.product?.title || "Featured product"}
                 width={400}
                 height={400}
+                sizes="(max-width: 431px) calc(100vw - 32px), 400px"
                 loading={key === 0 ? "eager" : "lazy"}
-                fetchPriority={key === 0 ? "high" : undefined}
+                fetchPriority={key === 0 ? "high" : "low"}
                 style={{ width: "auto", height: "auto" }}
               />
             </div>

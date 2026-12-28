@@ -553,6 +553,9 @@ const ShopDetails = ({ product }: IProps) => {
                         }
                         width={700}
                         height={700}
+                        sizes="(max-width: 639px) calc(100vw - 64px), (max-width: 1023px) min(700px, calc(100vw - 124px)), (max-width: 1279px) calc(50vw - 110px), 545px"
+                        loading="eager"
+                        fetchPriority="high"
                         className="object-contain max-h-[500px] w-auto"
                       />
                     ) : (
