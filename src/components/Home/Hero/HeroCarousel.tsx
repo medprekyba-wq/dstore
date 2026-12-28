@@ -1,4 +1,5 @@
 "use client";
+import "../../../app/css/native-carousel.css";
 import { useEffect, useState } from "react";
 import { useNativeCarousel } from "../useNativeCarousel";
 

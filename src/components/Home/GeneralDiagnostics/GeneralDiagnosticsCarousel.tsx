@@ -1,5 +1,6 @@
 "use client";
 
+import "../../../app/css/native-carousel.css";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/assets/icons";
 import ProductItem from "@/components/Common/ProductItem";
 import type { Product } from "@/types/product";

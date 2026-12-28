@@ -1,4 +1,5 @@
 "use client";
+import "../../app/css/blog-details.css";
 import { Blog } from "@/types/blogItem";
 import Image from "next/image";
 import Link from "next/link";

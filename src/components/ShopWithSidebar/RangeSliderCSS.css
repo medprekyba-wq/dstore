@@ -1,3 +1,5 @@
+@reference "../../app/css/style.css";
+
 .slider-root {
   position: relative;
   display: flex;
@@ -49,4 +51,12 @@ span:has(.slider-thumb) {
 
 .slider-thumb[aria-label="Maximum"]:after {
   right: 0;
+}
+
+.slider-track {
+  @apply bg-gray-3! h-1!;
+}
+
+.slider-range {
+  @apply bg-blue!;
 }

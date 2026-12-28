@@ -1,3 +1,4 @@
+import "../../app/css/faq.css";
 import { sanitizeFaqHtml } from "@/lib/sanitize-html";
 export type FAQItem = { id: string; question: string; answer: string; group: string | null };
 export default function FAQAccordion({ items }: { items: FAQItem[] }) {

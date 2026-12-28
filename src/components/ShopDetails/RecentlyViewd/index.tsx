@@ -1,4 +1,5 @@
 "use client";
+import "../../../app/css/swiper-overrides.css";
 import ProductItem from "@/components/Common/ProductItem";
 import Image from "next/image";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/assets/icons";

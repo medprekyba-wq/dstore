@@ -1,4 +1,5 @@
 "use client";
+import "../../app/css/swiper-overrides.css";
 import Image from 'next/image';
 import { useCallback, useRef } from 'react';
 import 'swiper/css';

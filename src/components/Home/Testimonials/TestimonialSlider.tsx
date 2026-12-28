@@ -1,4 +1,5 @@
 "use client";
+import "../../../app/css/swiper-overrides.css";
 import { Testimonial } from "@prisma/client";
 import { Swiper, SwiperSlide } from "swiper/react";
 import SingleItem from "./SingleItem";

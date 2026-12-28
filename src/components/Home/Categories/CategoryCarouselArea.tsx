@@ -1,5 +1,6 @@
 "use client";
 
+import "../../../app/css/native-carousel.css";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/assets/icons";
 import type { Category } from "@prisma/client";
 import SingleItem from "./SingleItem";

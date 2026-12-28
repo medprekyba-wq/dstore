@@ -1,3 +1,4 @@
+import "../../app/css/blog-details.css";
 import Link from "next/link";
 import Image from "next/image";
 import { Blog } from "@/types/blogItem";
