@@ -23,6 +23,10 @@ export const createSeoSetting = async (formData: FormData) => {
     const metadescription = formData.get("metadescription") as string;
     const metaImage = formData.get("metaImage");
     const metaKeywords = formData.get("metaKeywords") as string;
+    const gtmId = String(formData.get("gtmId") ?? "").trim() || null;
+    if (gtmId !== null && !/^GTM-[A-Z0-9]+$/.test(gtmId)) {
+      return errorResponse(400, "Invalid Google Tag Manager container ID");
+    }
 
 
     let faviconUrl: string | null = null;
@@ -62,6 +66,7 @@ export const createSeoSetting = async (formData: FormData) => {
         metadescription,
         metaImage: metaImageUrl,
         metaKeywords,
+        gtmId,
       },
     });
 
@@ -101,6 +106,12 @@ export const updateSeoSetting = async (
     const metadescription = formData.get("metadescription") as string;
     const metaImage = formData.get("metaImage");
     const metaKeywords = formData.get("metaKeywords") as string;
+    const gtmId = formData.has("gtmId")
+      ? String(formData.get("gtmId") ?? "").trim() || null
+      : seoSetting.gtmId;
+    if (formData.has("gtmId") && gtmId !== null && !/^GTM-[A-Z0-9]+$/.test(gtmId)) {
+      return errorResponse(400, "Invalid Google Tag Manager container ID");
+    }
 
     let faviconUrl: string | null = null;
     let metaImageUrl: string | null = null;
@@ -110,7 +121,10 @@ export const updateSeoSetting = async (
       if (favicon instanceof File && favicon.size > 0) {
         faviconUrl = await uploadImageToCloudinary(favicon, "seo");
       } else if (typeof favicon === "string" && favicon.trim() !== "") {
-        await deleteImageFromCloudinary(seoSetting.favicon as string);
+        // A GTM-only update must not delete an unchanged image.
+        if (seoSetting.favicon && seoSetting.favicon !== favicon) {
+          await deleteImageFromCloudinary(seoSetting.favicon);
+        }
         faviconUrl = favicon;
       }
     }
@@ -120,7 +134,9 @@ export const updateSeoSetting = async (
       if (metaImage instanceof File && metaImage.size > 0) {
         metaImageUrl = await uploadImageToCloudinary(metaImage, "seo");
       } else if (typeof metaImage === "string" && metaImage.trim() !== "") {
-        await deleteImageFromCloudinary(seoSetting.metaImage as string);
+        if (seoSetting.metaImage && seoSetting.metaImage !== metaImage) {
+          await deleteImageFromCloudinary(seoSetting.metaImage);
+        }
         metaImageUrl = metaImage;
       }
     }
@@ -134,6 +150,7 @@ export const updateSeoSetting = async (
         metadescription,
         metaImage: metaImageUrl,
         metaKeywords,
+        gtmId,
       },
     });
 

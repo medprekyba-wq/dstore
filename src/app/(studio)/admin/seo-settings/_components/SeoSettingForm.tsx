@@ -63,7 +63,7 @@ export default function SeoSettingForm({
                 seoSettingItem?.metaKeywords ||
                 "medical equipment, medical devices, diagnostic equipment, medical instruments, healthcare equipment, hospital equipment, diagnostic devices, endoscopes, video laryngoscopes, bronchoscopes, nasopharyngoscopes, ultrasound systems, patient monitors, ECG monitors, pulse oximeters, blood pressure monitors, otoscopes, ophthalmoscopes, surgical instruments, veterinary equipment, veterinary diagnostic tests, medical equipment supplier, DiagnoStore",
 
-            enableGTM: false,
+            enableGTM: Boolean(seoSettingItem?.gtmId),
 
             gtmId: seoSettingItem?.gtmId || "",
         },
@@ -79,17 +79,24 @@ export default function SeoSettingForm({
                     image: seoSettingItem.favicon || "",
                 },
                 siteName: seoSettingItem.siteName || "",
+                siteTitle: seoSettingItem.siteTitle || "",
                 metadescription: seoSettingItem.metadescription || "",
                 metaImage: {
                     image: seoSettingItem.metaImage || "",
                 },
                 metaKeywords: seoSettingItem.metaKeywords || "",
+                enableGTM: Boolean(seoSettingItem.gtmId),
                 gtmId: seoSettingItem.gtmId || "",
             });
         }
     }, [seoSettingItem, reset]);
 
     const onSubmit = async (data: SeoSettingInput) => {
+        const gtmId = data.enableGTM ? (data.gtmId || "").trim() : "";
+        if (data.enableGTM && !/^GTM-[A-Z0-9]+$/.test(gtmId)) {
+            toast.error("Enter a valid Google Tag Manager container ID (GTM-...).");
+            return;
+        }
         setIsLoading(true);
         try {
             const formData = new FormData();
@@ -99,7 +106,7 @@ export default function SeoSettingForm({
             formData.append("metadescription", data.metadescription);
             if (data.metaImage?.image) formData.append("metaImage", data.metaImage.image);
             formData.append("metaKeywords", data.metaKeywords);
-            if (data.gtmId) formData.append("gtmId", data.gtmId);
+            formData.append("gtmId", gtmId);
 
 
             let result;
@@ -110,18 +117,7 @@ export default function SeoSettingForm({
             }
             if (result?.success) {
                 toast.success(`SEO setting ${seoSettingItem ? "updated" : "created"} successfully`);
-                reset({
-                    favicon: {
-                        image: null,
-                    },
-                    siteName: "",
-                    metadescription: "",
-                    metaImage: {
-                        image: null,
-                    },
-                    metaKeywords: "",
-                    gtmId: "",
-                });
+                reset({ ...data, enableGTM: Boolean(gtmId), gtmId });
                 router.refresh();
             } else {
                 toast.error(result?.message || "Failed to upload post");
