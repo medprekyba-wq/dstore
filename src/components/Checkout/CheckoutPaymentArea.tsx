@@ -52,6 +52,11 @@ const CheckoutPaymentArea = ({ amount }: { amount: number }) => {
     router.push(`/order/${orderId}`);
   };
 
+  const goToPaymentConfirmation = () => {
+    navigatingRef.current = true;
+    router.push("/checkout/confirmation");
+  };
+
   // A PaymentIntent is created only after the buyer submits valid details.
   // Keep the intent for retries so one order cannot create multiple intents.
   const initializePayment = async () => {
@@ -256,7 +261,7 @@ if (response.status === 400 || response.status === 409) {
           );
         }
 
-        goToOrder(existingOrder.id);
+        goToPaymentConfirmation();
         return;
       }
 
@@ -302,7 +307,7 @@ if (response.status === 400 || response.status === 409) {
         elements,
         clientSecret: activeSecret,
         confirmParams: {
-          return_url: `${window.location.origin}/order/${orderId}`,
+          return_url: `${window.location.origin}/api/order/payment-return`,
         },
         redirect: "if_required",
       });
@@ -317,7 +322,7 @@ if (response.status === 400 || response.status === 409) {
           latest.paymentIntent?.status === "succeeded" ||
           latest.paymentIntent?.status === "processing"
         ) {
-          goToOrder(orderId);
+          goToPaymentConfirmation();
           return;
         }
 
@@ -342,8 +347,8 @@ if (response.status === 400 || response.status === 409) {
             : "Payment submitted successfully."
         );
 
-        // Payment status is updated by the server webhook.
-        goToOrder(orderId);
+        // The confirmation page verifies the Stripe payment independently.
+        goToPaymentConfirmation();
         return;
       }
 

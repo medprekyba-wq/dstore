@@ -5,6 +5,7 @@ import { revalidateTag } from "next/cache";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prismaDB";
 import { stripe } from "@/lib/stripe";
+import { CONFIRMATION_COOKIE, CONFIRMATION_MAX_AGE, CONFIRMATION_PATH, createConfirmationReceipt } from "@/lib/payment-confirmation";
 import { sendOrderConfirmationEmail } from "@/lib/emailService";
 import {
   sendErrorResponse,
@@ -338,11 +339,29 @@ export async function POST(req: NextRequest) {
 
     revalidateTag("orders", { expire: 0 });
 
-    return sendSuccessResponse(
+    const response = sendSuccessResponse(
       200,
       "Order created successfully",
       order
     );
+
+    // A short-lived, signed checkout receipt lets guests verify payment
+    // without putting order or payment credentials in the confirmation URL.
+    const receiptSecret = process.env.NEXTAUTH_SECRET;
+    if (!isCashOnDelivery && receiptSecret) {
+      response.cookies.set(
+        CONFIRMATION_COOKIE,
+        createConfirmationReceipt(order.id, paymentIntentId, receiptSecret),
+        {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: CONFIRMATION_PATH,
+          maxAge: CONFIRMATION_MAX_AGE,
+        }
+      );
+    }
+    return response;
   } catch (error) {
     console.error("Order creation failed:", error);
 
